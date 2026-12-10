@@ -162,81 +162,100 @@ def cutouts(cid, pts, outdir, client):
     return info
 
 
+MAX_RMS_A = 0.08  # arcsec; keeps 95% of known-asteroid tracks, null rate 4.2 -> (1049 full null test)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--no-cutouts", action="store_true")
+    ap.add_argument("--scan-dir", default=str(SCAN))
+    ap.add_argument("--programs", nargs="*", help="limit to these programs")
+    ap.add_argument("--cutouts", type=int, default=5, help="make cutouts for the N best tier-A objects (0 = none)")
     ap.add_argument("--keep-images", action="store_true")
     a = ap.parse_args()
+    scan_dir = Path(a.scan_dir)
 
-    tracks = pd.read_parquet(SCAN / "tracks.parquet")
-    known = pd.read_parquet(SCAN / "known.parquet") if (SCAN / "known.parquet").exists() else pd.DataFrame()
-    groups = pd.read_parquet(SCAN / "groups.parquet")
+    tracks = pd.read_parquet(scan_dir / "tracks.parquet")
+    groups = pd.read_parquet(scan_dir / "groups.parquet")
+    if a.programs:
+        tracks = tracks[tracks.group.str.split("_").str[0].isin(a.programs)]
     existing = pd.read_parquet(CANDS) if CANDS.exists() else pd.DataFrame(columns=["key", "id", "status"])
 
     pts = select(tracks)
     if pts.empty:
         print("no candidates")
         return
-    ids = assign_ids(pts, existing)
-    pts = pts.merge(ids, on=["group", "track"])
-    # motion of linked known objects per group (for the consistency check)
+    pts = consolidate(pts)
+    env = motion_envelope(tracks)
+    # representative track per object: most points, then best fit
+    rep = (pts.drop_duplicates(["group", "track"]).sort_values(["n", "rms_arcsec"], ascending=[False, True])
+           .drop_duplicates("obj")[["obj", "group", "track"]])
+    ids = assign_ids(pts.merge(rep, on=["group", "track", "obj"]), existing)
+    rep = rep.merge(ids, on=["group", "track"])
+    pts = pts.merge(rep[["obj", "id"]], on="obj")
     kt = tracks.drop_duplicates(["group", "track"])
     kt = kt[kt.known_id != ""][["group", "known_id", "rate_arcsec_h", "pa_deg"]]
 
-    client = s3()
     rows = []
     for cid, p in pts.groupby("id"):
-        p = p.sort_values("mjd")
-        g = groups[groups.group == p.group.iloc[0]].iloc[0]
-        outdir = REPO / "candidates" / cid
-        outdir.mkdir(parents=True, exist_ok=True)
-        # same detector pixel across exposures with different pointings => detector artifact
+        p = p.sort_values("mjd").drop_duplicates(["cat_key", "x", "y"])
+        r0 = p.sort_values(["n", "rms_arcsec"], ascending=[False, True]).iloc[0]  # representative track stats
+        prog = r0.group.split("_")[0]
+        g = groups[groups.group == r0.group].iloc[0]
         dxy = np.hypot(p.x.values[:, None] - p.x.values[None, :], p.y.values[:, None] - p.y.values[None, :])
         same_pixel = bool((dxy[np.triu_indices(len(p), 1)] < 2.0).any())
-        kg = kt[kt.group == p.group.iloc[0]]
-        motion = [dict(known=r.known_id, rate=round(r.rate_arcsec_h, 1), pa=round(r.pa_deg, 1)) for r in kg.itertuples()]
-        dpa = [abs((p.pa_deg.iloc[0] - m["pa"] + 180) % 360 - 180) for m in motion]
+        e = env.get(prog)
+        inenv = in_envelope(r0.rate_arcsec_h, r0.pa_deg, e)
+        tier = "A" if (inenv and r0.rms_arcsec <= MAX_RMS_A and not same_pixel) else "B"
+        kg = kt[kt.group.isin(p.group.unique())]
+        rows.append(dict(id=cid, key=ids.set_index("id").key[cid], program=prog, tier=tier,
+                         group=r0.group, n_tracks=int(p[["group", "track"]].drop_duplicates().shape[0]),
+                         n_points=len(p), rate_arcsec_h=float(r0.rate_arcsec_h), pa_deg=float(r0.pa_deg),
+                         fit_rms_arcsec=float(r0.rms_arcsec), mean_mag_ab=float(p.mag.mean()),
+                         mag_std_within_filter=float(r0.mag_std), in_motion_envelope=inenv, same_pixel=same_pixel,
+                         ra=float(p.ra.iloc[0]), dec=float(p.dec.iloc[0]), mjd=float(p.mjd.iloc[0]),
+                         x_pts=p, x_g=g, x_known=[dict(known=x.known_id, rate=round(x.rate_arcsec_h, 1),
+                                                   pa=round(x.pa_deg, 1)) for x in kg.itertuples()]))
+    cand = pd.DataFrame(rows)
+    cand["status"] = [existing.set_index("id").status.get(i, "new") if len(existing) and i in set(existing.id) else
+                      ("rejected" if sp else "new") for i, sp in zip(cand.id, cand.same_pixel)]
+    best = cand[cand.tier == "A"].sort_values(["n_points", "fit_rms_arcsec"], ascending=[False, True]).id.head(a.cutouts)
+
+    client = s3()
+    for r in cand.itertuples():
+        outdir = REPO / "candidates" / r.id
+        outdir.mkdir(parents=True, exist_ok=True)
+        p, g = r.x_pts, r.x_g
         ev = dict(
-            id=cid, group=p.group.iloc[0], program=p.group.iloc[0].split("_")[0], detector=g.detector,
-            n_points=int(p.n.iloc[0]), rate_arcsec_h=float(p.rate_arcsec_h.iloc[0]), pa_deg=float(p.pa_deg.iloc[0]),
-            fit_rms_arcsec=float(p.rms_arcsec.iloc[0]), mean_mag_ab=float(p.mean_mag.iloc[0]),
-            mag_std_within_filter=float(p.mag_std.iloc[0]),
-            points=[dict(mjd=r.mjd, ra=r.ra, dec=r.dec, x=r.x, y=r.y, mag=r.mag, snr=r.snr, filter=r["filter"],
-                         fwhm=r.fwhm, ellipticity=r.ellipticity, cat_key=r.cat_key) for _, r in p.iterrows()],
+            id=r.id, tier=r.tier, status=r.status, program=r.program, groups=sorted(p.group.unique()),
+            n_points=r.n_points, n_tracks=r.n_tracks, rate_arcsec_h=r.rate_arcsec_h, pa_deg=r.pa_deg,
+            fit_rms_arcsec=r.fit_rms_arcsec, mean_mag_ab=r.mean_mag_ab, mag_std_within_filter=r.mag_std_within_filter,
+            points=[dict(mjd=q.mjd, ra=q.ra, dec=q.dec, x=q.x, y=q.y, mag=q.mag, snr=q.snr, filter=q["filter"],
+                         fwhm=q.fwhm, ellipticity=q.ellipticity, cat_key=q.cat_key) for _, q in p.iterrows()],
             checklist=dict(
-                seen_in_independent_exposures=int(p.n.iloc[0]),
+                seen_in_independent_exposures=r.n_points,
                 min_snr=float(p.snr.min()),
-                not_same_detector_pixel=not same_pixel,
-                edge_ok=True,  # catalogs pre-filtered at >= 25 px
-                skybot_known_match="none within 1.5 arcsec" if g.get("skybot_ok", True) else "SKYBOT QUERY FAILED",
-                group_null_test=dict(null_n4=None if pd.isna(g.null_n4) else float(g.null_n4),
-                                     real_n4=int(g.tracks_n4)),
-                known_objects_linked_in_group=motion,
-                pa_diff_to_known_deg=[round(x, 1) for x in dpa],
+                not_same_detector_pixel=not r.same_pixel,
+                edge_ok=True,  # orphans pre-filtered at >= 25 px from the edge
+                fit_rms_le_0p08_arcsec=bool(r.fit_rms_arcsec <= MAX_RMS_A),
+                in_known_asteroid_motion_envelope=r.in_motion_envelope,
+                motion_envelope=env.get(r.program),
+                skybot_known_match="none within 1.5 arcsec" if bool(g.get("skybot_ok", True)) else "SKYBOT QUERY FAILED",
+                known_objects_linked_in_same_groups=r.x_known,
                 mpc_check="pending (SkyBoT covers MPC orbits; run MPChecker before reporting)",
                 human_review="pending",
             ),
         )
-        if not a.no_cutouts:
-            ev["cutout_dq"] = cutouts(cid, p, outdir, client)
+        if r.id in set(best):
+            ev["cutout_dq"] = cutouts(r.id, p, outdir, client)
         (outdir / "evidence.json").write_text(json.dumps(ev, indent=2, default=float))
-        status = existing.set_index("id").status.get(cid, "new") if len(existing) else "new"
-        if same_pixel:
-            status = "rejected"
-        rows.append(dict(id=cid, key=ids.set_index("id").key[cid], status=status, program=ev["program"],
-                         group=ev["group"], n_points=ev["n_points"], rate_arcsec_h=ev["rate_arcsec_h"],
-                         pa_deg=ev["pa_deg"], mean_mag_ab=ev["mean_mag_ab"], fit_rms_arcsec=ev["fit_rms_arcsec"],
-                         ra=float(p.ra.iloc[0]), dec=float(p.dec.iloc[0]), mjd=float(p.mjd.iloc[0]),
-                         same_pixel=same_pixel))
-        print(f"{cid}: {ev['n_points']} pts {ev['rate_arcsec_h']:.1f}\"/h PA {ev['pa_deg']:.0f} "
-              f"mag {ev['mean_mag_ab']:.2f} rms {ev['fit_rms_arcsec'] * 1000:.0f} mas -> {status}", flush=True)
     if not a.keep_images:
         for f in (SCRATCH / "cal").glob("*.asdf"):
             f.unlink()
-    new = pd.DataFrame(rows)
-    keep = existing[~existing.id.isin(new.id)] if len(existing) else existing
-    pd.concat([keep, new], ignore_index=True).to_parquet(CANDS, index=False)
-    print(f"{len(new)} candidates -> {CANDS}")
+    out = cand.drop(columns=[c for c in cand.columns if c.startswith("x_")])
+    keep = existing[~existing.id.isin(out.id)] if len(existing) else existing
+    pd.concat([keep, out], ignore_index=True).to_parquet(CANDS, index=False)
+    print(out.groupby(["program", "tier"]).size().to_string())
+    print(f"{len(out)} candidate objects -> {CANDS}; cutouts for {list(best)}")
 
 
 if __name__ == "__main__":
