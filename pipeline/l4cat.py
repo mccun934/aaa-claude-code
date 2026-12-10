@@ -24,6 +24,12 @@ NX = NY = 4088
 # corrected in the ramp; ~87% of sources in the crowded Bulge) and WARM are tolerated.
 DQ = dict(DO_NOT_USE=0, SATURATED=1, GW_AFFECTED=4, DEAD=10, HOT=11, NO_GAIN_VALUE=19, OTHER_BAD_PIXEL=30)
 BAD_BITS = sum(1 << b for b in DQ.values())
+# Movers trail across many pixels and image_flags ORs the whole segment, so a single
+# HOT/DEAD pixel under a trail would veto it (2015 TA76 lost 3 of 4 points this way).
+# For mover candidates reject only saturation and ghost-affected data; the
+# time-shuffled null test measures what the looser cut lets through.
+MOVER_BAD_BITS = (1 << DQ["SATURATED"]) | (1 << DQ["GW_AFFECTED"])
+# photutils PSF flag 1 = some fit-window pixels masked (benign); 2+ = fit problems
 
 
 def cal_to_cat_key(cal_key):
@@ -62,6 +68,8 @@ def load(cat_key, client):
     df["edge_dist"] = np.minimum.reduce([df.x, df.y, NX - 1 - df.x, NY - 1 - df.y])
     df["clean"] = ((df.image_flags.astype("int64") & BAD_BITS) == 0) & (df.psf_flags == 0) & np.isfinite(df.mag) & (df.edge_dist >= 20)
     df["point_like"] = ~df.is_extended
+    df["mover_ok"] = (((df.image_flags.astype("int64") & MOVER_BAD_BITS) == 0) & df.psf_flags.isin([0, 1])
+                      & np.isfinite(df.mag) & (df.edge_dist >= 20))
     df["mjd_mid"] = (t0 + t1) / 2
     df["filter"] = md["roman.meta.instrument.optical_element"]
     df["detector"] = md["roman.meta.instrument.detector"]

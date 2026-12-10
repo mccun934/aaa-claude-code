@@ -53,7 +53,8 @@ def find_orphans(cats, static_radius, min_snr, edge_px=25, max_fwhm=0.8):
         # Not point_like: movers trail within an exposure (ellipticity ~0.4 at ~45"/h in 60 s) and the
         # STScI catalog marks them is_extended. Compact (fwhm) instead; static galaxies fail the orphan test.
         compact = (c.fwhm <= max_fwhm) if "fwhm" in c else c.point_like
-        cand = c[c.clean & compact & (c.snr >= min_snr) & (c.edge_dist >= edge_px)]
+        ok = c.mover_ok if "mover_ok" in c else c.clean
+        cand = c[ok & compact & (c.snr >= min_snr) & (c.edge_dist >= edge_px)]
         pts = np.column_stack([cand.xi, cand.eta])
         covered = np.zeros(len(cand), int)
         seen = np.zeros(len(cand), bool)
@@ -79,7 +80,7 @@ def mag_scatter(mags, filters):
     return float(max(out)) if out else float("nan")
 
 
-def link(orph, min_points, max_rate, tol, max_rms, min_rate=0.5):
+def link(orph, min_points, max_rate, tol, max_rms, min_rate=0.5, max_seed_dt_h=None):
     """Seed on pairs of exposures, predict into the rest, fit. Rates in arcsec/hour."""
     orph = orph.reset_index(drop=True)
     t = orph.mjd_mid.values * 24.0
@@ -92,8 +93,8 @@ def link(orph, min_points, max_rate, tol, max_rms, min_rate=0.5):
     used, tracks = set(), []
     for e1, e2 in itertools.combinations(exps, 2):
         dt = texp[e2] - texp[e1]
-        if dt == 0:
-            continue
+        if dt == 0 or (max_seed_dt_h and abs(dt) > max_seed_dt_h):
+            continue  # seeds from nearby epochs only; distant epochs still join via prediction
         pairs = tree[e2].query_ball_point(np.column_stack([xi[idx[e1]], eta[idx[e1]]]), r=max_rate * abs(dt))
         for ia, nb in enumerate(pairs):
             a = idx[e1][ia]

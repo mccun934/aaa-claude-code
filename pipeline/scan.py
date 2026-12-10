@@ -30,8 +30,9 @@ from fetch import s3  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 OUTDIR = REPO / "candidates" / "scan"
-P = dict(min_snr=6.0, static_radius=0.4, min_points=3, max_rate=150.0, tol=0.5, max_rms=0.15,
-         max_mag_std=0.3, null_trials=10, known_match_arcsec=1.5)
+P = dict(min_snr=6.0, static_radius=0.25, min_points=3, max_rate=150.0, tol=0.5, max_rms=0.15,
+         max_mag_std=0.3, null_trials=5, known_match_arcsec=1.5, max_seed_dt_h=0.35,
+         null_every=4)  # null test on every 4th group: enough to calibrate the false-track rate
 
 
 # ---------------------------------------------------------------- grouping
@@ -67,7 +68,9 @@ def make_groups(exp, sep_deg, dt_h, max_group):
                                        t0=chunk.tmid.min(), span_h=(chunk.tmid.max() - chunk.tmid.min()) * 24,
                                        filters=",".join(sorted(chunk["filter"].unique())),
                                        keys=chunk.key.tolist()))
-    return pd.DataFrame(groups)
+    out = pd.DataFrame(groups)
+    out["seq"] = np.arange(len(out))
+    return out
 
 
 # ---------------------------------------------------------------- one group
@@ -119,13 +122,15 @@ def process_group(g, exp_rows):
 
     def good(trs):
         return [t for t in trs if not t["mag_std"] > P["max_mag_std"]]
-    link_args = (P["min_points"], P["max_rate"], P["tol"], P["max_rms"])
+    link_args = (P["min_points"], P["max_rate"], P["tol"], P["max_rms"], 0.5, P["max_seed_dt_h"])
     tracks = movers.link(orph, *link_args) if len(orph) else []
     stats["tracks_n3"] = sum(t["n"] >= 3 for t in good(tracks))
     stats["tracks_n4"] = sum(t["n"] >= 4 for t in good(tracks))
     rng = np.random.default_rng(42)
     n3, n4 = [], []
-    if len(orph):
+    do_null = int(g.get("seq", 0)) % P["null_every"] == 0
+    stats["null_run"] = bool(do_null)
+    if len(orph) and do_null:
         exp_mjd = orph.groupby("exp_index").mjd_mid.first()
         for _ in range(P["null_trials"]):
             perm = dict(zip(exp_mjd.index, rng.permutation(exp_mjd.values)))
@@ -134,8 +139,8 @@ def process_group(g, exp_rows):
             nt = good(movers.link(o2, *link_args))
             n3.append(sum(t["n"] >= 3 for t in nt))
             n4.append(sum(t["n"] >= 4 for t in nt))
-    stats["null_n3"] = float(np.mean(n3)) if n3 else 0.0
-    stats["null_n4"] = float(np.mean(n4)) if n4 else 0.0
+    stats["null_n3"] = float(np.mean(n3)) if n3 else np.nan
+    stats["null_n4"] = float(np.mean(n4)) if n4 else np.nan
 
     # known objects: predictions + catalog recovery (completeness) + track cross-ID
     try:
@@ -195,9 +200,11 @@ def main():
     ap.add_argument("--group-sep", type=float, default=0.1, help="deg")
     ap.add_argument("--group-dt", type=float, default=2.0, help="hours between consecutive exposures")
     ap.add_argument("--max-group", type=int, default=20)
+    ap.add_argument("--exposures", default=str(REPO / "data" / "exposures.parquet"))
+    ap.add_argument("--outdir", default=str(OUTDIR))
     a = ap.parse_args()
 
-    exp = pd.read_parquet(REPO / "data" / "exposures.parquet")
+    exp = pd.read_parquet(a.exposures)
     exp = exp[exp.program.isin(a.programs)]
     man = pd.read_parquet(REPO / "data" / "manifest.parquet", columns=["program", "suffix", "key"])
     cats = set(man.key[(man.suffix == "cat") & man.program.isin(a.programs)])
@@ -205,8 +212,9 @@ def main():
     print(f"{int(has_cat.sum()):,} of {len(exp):,} exposures have an L4 catalog", flush=True)
     exp = exp[has_cat]
     groups = make_groups(exp, a.group_sep, a.group_dt, a.max_group)
-    OUTDIR.mkdir(parents=True, exist_ok=True)
-    gfile, tfile, kfile = OUTDIR / "groups.parquet", OUTDIR / "tracks.parquet", OUTDIR / "known.parquet"
+    outdir = Path(a.outdir)
+    outdir.mkdir(parents=True, exist_ok=True)
+    gfile, tfile, kfile = outdir / "groups.parquet", outdir / "tracks.parquet", outdir / "known.parquet"
     done_g = pd.read_parquet(gfile) if gfile.exists() else pd.DataFrame(columns=["group"])
     done_t = pd.read_parquet(tfile) if tfile.exists() else pd.DataFrame()
     done_k = pd.read_parquet(kfile) if kfile.exists() else pd.DataFrame()
