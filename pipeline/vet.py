@@ -37,6 +37,72 @@ def select(tracks):
     return tracks.merge(sel[["group", "track"]], on=["group", "track"])
 
 
+def motion_fit(p):
+    """Linear RA/Dec(t) fit of one track's points -> (t0, ra0, dec0, vra_cosd, vdec) in deg, deg/day."""
+    t0 = p.mjd.mean()
+    A = np.column_stack([np.ones(len(p)), p.mjd - t0])
+    cd = np.cos(np.radians(p.dec.mean()))
+    (ra0, vra), (dec0, vdec) = (np.linalg.lstsq(A, p.ra, rcond=None)[0], np.linalg.lstsq(A, p.dec, rcond=None)[0])
+    return t0, ra0, dec0, vra * cd, vdec
+
+
+def consolidate(pts, tol_arcsec=3.0):
+    """Merge tracks that are the same object (split within a group, or seen on two
+    detectors / tiles of one program): each track's linear motion must predict the
+    other's mean position within tol_arcsec. Returns pts with an 'obj' column."""
+    keys = list(pts.groupby(["group", "track"]).groups)
+    fits = {k: motion_fit(pts[(pts.group == k[0]) & (pts.track == k[1])]) for k in keys}
+    parent = {k: k for k in keys}
+
+    def find(k):
+        while parent[k] != k:
+            parent[k] = parent[parent[k]]
+            k = parent[k]
+        return k
+    for i, a in enumerate(keys):
+        for b in keys[i + 1:]:
+            if a[0].split("_")[0] != b[0].split("_")[0]:
+                continue  # same program only
+            ta, raa, deca, vxa, vya = fits[a]
+            tb, rab, decb, vxb, vyb = fits[b]
+            if abs(tb - ta) * 24 > 6:
+                continue
+            cd = np.cos(np.radians(deca))
+            px = (raa - rab) * cd + vxa * (tb - ta)
+            py = (deca - decb) + vya * (tb - ta)
+            if np.hypot(px, py) * 3600 <= tol_arcsec:
+                parent[find(b)] = find(a)
+    obj = {k: "|".join(map(str, find(k))) for k in keys}
+    pts = pts.copy()
+    pts["obj"] = [obj[(g, t)] for g, t in zip(pts.group, pts.track)]
+    return pts
+
+
+def motion_envelope(tracks):
+    """Per program: rate/PA range of tracks linked to known asteroids (the real population)."""
+    t = tracks.drop_duplicates(["group", "track"])
+    k = t[(t.known_id != "") & (t.n >= 4)].copy()
+    k["program"] = k.group.str.split("_").str[0]
+    env = {}
+    for prog, d in k.groupby("program"):
+        if len(d) < 5:
+            continue
+        pa = d.pa_deg.values
+        c = np.degrees(np.arctan2(np.sin(np.radians(pa)).mean(), np.cos(np.radians(pa)).mean())) % 360
+        dpa = (pa - c + 180) % 360 - 180
+        env[prog] = dict(pa_center=float(c), pa_halfwidth=float(np.abs(dpa).max() + 10),
+                         rate_min=float(d.rate_arcsec_h.min() * 0.7), rate_max=float(d.rate_arcsec_h.max() * 1.3),
+                         n_known=len(d))
+    return env
+
+
+def in_envelope(rate, pa, e):
+    if e is None:
+        return None
+    dpa = abs((pa - e["pa_center"] + 180) % 360 - 180)
+    return bool(dpa <= e["pa_halfwidth"] and e["rate_min"] <= rate <= e["rate_max"])
+
+
 def assign_ids(pts, existing):
     first = pts.sort_values("mjd").groupby(["group", "track"]).first().reset_index()
     first["key"] = first.group + "|" + first.cat_key.str.split("/").str[-1] + "|" + \

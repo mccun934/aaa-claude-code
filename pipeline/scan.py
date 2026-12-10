@@ -128,15 +128,19 @@ def process_group(g, exp_rows):
     stats["tracks_n4"] = sum(t["n"] >= 4 for t in good(tracks))
     rng = np.random.default_rng(42)
     n3, n4 = [], []
-    do_null = int(g.get("seq", 0)) % P["null_every"] == 0
+    do_null = int(g.get("seq", 0)) % int(g.get("null_every", P["null_every"])) == 0
     stats["null_run"] = bool(do_null)
+    null_rows = []
     if len(orph) and do_null:
         exp_mjd = orph.groupby("exp_index").mjd_mid.first()
-        for _ in range(P["null_trials"]):
+        for trial in range(P["null_trials"]):
             perm = dict(zip(exp_mjd.index, rng.permutation(exp_mjd.values)))
             o2 = orph.copy()
             o2["mjd_mid"] = o2.exp_index.map(perm)
             nt = good(movers.link(o2, *link_args))
+            null_rows += [dict(group=g["group"], trial=trial, n=t["n"], rate_arcsec_h=t["rate_arcsec_h"],
+                               pa_deg=t["pa_deg"], rms_arcsec=t["rms_arcsec"], mean_mag=t["mean_mag"],
+                               mag_std=t["mag_std"]) for t in nt if t["n"] >= 4]
             n3.append(sum(t["n"] >= 3 for t in nt))
             n4.append(sum(t["n"] >= 4 for t in nt))
     stats["null_n3"] = float(np.mean(n3)) if n3 else np.nan
@@ -188,7 +192,7 @@ def process_group(g, exp_rows):
                                    fwhm=r.fwhm, ellipticity=r.ellipticity, filter=r["filter"],
                                    cat_key=r.s3_key))
     stats["seconds"] = round(time.time() - t0, 1)
-    return stats, track_rows, known_rows
+    return stats, track_rows, known_rows, null_rows
 
 
 # ---------------------------------------------------------------- driver
@@ -202,6 +206,7 @@ def main():
     ap.add_argument("--max-group", type=int, default=20)
     ap.add_argument("--exposures", default=str(REPO / "data" / "exposures.parquet"))
     ap.add_argument("--outdir", default=str(OUTDIR))
+    ap.add_argument("--null-every", type=int, default=P["null_every"])
     a = ap.parse_args()
 
     exp = pd.read_parquet(a.exposures)
@@ -215,23 +220,29 @@ def main():
     outdir = Path(a.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     gfile, tfile, kfile = outdir / "groups.parquet", outdir / "tracks.parquet", outdir / "known.parquet"
+    nfile = outdir / "nulls.parquet"
+    done_n = pd.read_parquet(nfile) if nfile.exists() else pd.DataFrame()
+    P["null_every"] = a.null_every
     done_g = pd.read_parquet(gfile) if gfile.exists() else pd.DataFrame(columns=["group"])
     done_t = pd.read_parquet(tfile) if tfile.exists() else pd.DataFrame()
     done_k = pd.read_parquet(kfile) if kfile.exists() else pd.DataFrame()
     todo = groups[~groups.group.isin(done_g.group)]
     if a.limit:
         todo = todo.head(a.limit)
+    todo = todo.assign(null_every=a.null_every)
     print(f"{len(groups):,} groups ({groups.n_exp.sum():,} exposures) in {a.programs}; "
           f"{len(todo):,} to do", flush=True)
 
     exp = exp.copy()
-    new_g, new_t, new_k = [], [], []
+    new_g, new_t, new_k, new_n = [], [], [], []
 
     def checkpoint():
         g = pd.concat([done_g, pd.DataFrame(new_g)], ignore_index=True)
         g.to_parquet(gfile, index=False)
         if new_t or len(done_t):
             pd.concat([done_t, pd.DataFrame(new_t)], ignore_index=True).to_parquet(tfile, index=False)
+        if new_n or len(done_n):
+            pd.concat([done_n, pd.DataFrame(new_n)], ignore_index=True).to_parquet(nfile, index=False)
         if new_k or len(done_k):
             pd.concat([done_k, pd.DataFrame(new_k)], ignore_index=True).to_parquet(kfile, index=False)
 
@@ -242,9 +253,10 @@ def main():
             g = futs[f]
             meta = {k: g[k] for k in ("group", "program", "detector", "n_exp", "t0", "span_h", "filters")}
             try:
-                s, tr, kn = f.result()
+                s, tr, kn, nl = f.result()
                 meta.update(s, error="")
                 new_t += tr
+                new_n += nl
                 new_k += kn
             except Exception as e:
                 meta.update(error=f"{type(e).__name__}: {e}"[:300])
