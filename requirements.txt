@@ -1,0 +1,9 @@
+roman_datamodels>=1.2
+astropy>=8
+photutils>=3
+astroquery
+pyarrow
+pandas
+boto3
+matplotlib
+scipy

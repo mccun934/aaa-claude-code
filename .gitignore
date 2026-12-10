@@ -1,0 +1,7 @@
+# 106 MB full bucket listing: regenerate with `python -I pipeline/inventory.py` (~20 min)
+data/manifest.parquet
+# our own per-exposure extractions (~4.5 MB each) are regenerable from S3
+catalogs/
+__pycache__/
+*.pyc
+*.asdf
