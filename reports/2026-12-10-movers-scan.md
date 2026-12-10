@@ -145,7 +145,7 @@ They stay `new` with a review note until that is checked.
 ## 5. Caveats and open questions
 
 1. **MPC check pending.** SkyBoT covers the MPC orbit catalogue, but it may lack
-   objects discovered very recently. Run MPChecker (or `mpc_checker` via the MPC
+   objects catalogued very recently. Run MPChecker (or `mpc_checker` via the MPC
    API) on the tier-A list before calling anything unknown.
 2. **Same object, different IDs.** Objects are merged only within 6 h. The same
    asteroid seen on different days, or on two detectors, still gets two IDs.
