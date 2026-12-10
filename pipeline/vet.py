@@ -31,6 +31,12 @@ SCAN = REPO / "candidates" / "scan"
 CANDS = REPO / "candidates" / "candidates.parquet"
 
 
+def load_tracks(scan_dir):
+    """Full track table if present (local only, >100 MB), else the committed >=4-point subset."""
+    f = scan_dir / "tracks.parquet"
+    return pd.read_parquet(f if f.exists() else scan_dir / "tracks_n4.parquet")
+
+
 def select(tracks):
     t = tracks.drop_duplicates(["group", "track"])
     sel = t[(t.n >= 4) & t.passes_mag & (t.known_id == "")]
@@ -81,7 +87,8 @@ def consolidate(pts, tol_arcsec=3.0):
 def motion_envelope(tracks):
     """Per program: rate/PA range of tracks linked to known asteroids (the real population)."""
     t = tracks.drop_duplicates(["group", "track"])
-    k = t[(t.known_id != "") & (t.n >= 4)].copy()
+    # clean known links only: mislinks (a known object's point joined to unrelated orphans) inflate the envelope
+    k = t[(t.known_id != "") & (t.n >= 4) & (t.known_frac >= 0.75) & (t.rms_arcsec <= MAX_RMS_A)].copy()
     k["program"] = k.group.str.split("_").str[0]
     env = {}
     for prog, d in k.groupby("program"):
@@ -90,8 +97,9 @@ def motion_envelope(tracks):
         pa = d.pa_deg.values
         c = np.degrees(np.arctan2(np.sin(np.radians(pa)).mean(), np.cos(np.radians(pa)).mean())) % 360
         dpa = (pa - c + 180) % 360 - 180
-        env[prog] = dict(pa_center=float(c), pa_halfwidth=float(np.abs(dpa).max() + 10),
-                         rate_min=float(d.rate_arcsec_h.min() * 0.7), rate_max=float(d.rate_arcsec_h.max() * 1.3),
+        r = d.rate_arcsec_h.values
+        env[prog] = dict(pa_center=float(c), pa_halfwidth=float(np.percentile(np.abs(dpa), 95) + 10),
+                         rate_min=float(np.percentile(r, 2.5) * 0.7), rate_max=float(np.percentile(r, 97.5) * 1.3),
                          n_known=len(d))
     return env
 
@@ -132,8 +140,14 @@ def cutouts(cid, pts, outdir, client):
     from astropy.visualization import ZScaleInterval
     H = 32
     pts = pts.sort_values("mjd")
-    fig, ax = plt.subplots(1, len(pts), figsize=(2.6 * len(pts), 3.2))
-    ax = np.atleast_1d(ax)
+    if len(pts) > 12:  # long tracks: 12 epochs spread evenly in time
+        pts = pts.iloc[np.unique(np.linspace(0, len(pts) - 1, 12).round().astype(int))]
+    ncol = min(len(pts), 6)
+    nrow = int(np.ceil(len(pts) / ncol))
+    fig, ax = plt.subplots(nrow, ncol, figsize=(2.6 * ncol, 3.0 * nrow + 0.4), squeeze=False)
+    ax = ax.ravel()
+    for a in ax[len(pts):]:
+        a.axis("off")
     info = []
     for a, (_, r) in zip(ax, pts.iterrows()):
         cal_key = r.cat_key.replace("/L4/", "/L2/").replace("_cat.parquet", "_cal.asdf")
@@ -156,7 +170,7 @@ def cutouts(cid, pts, outdir, client):
         info.append(dict(cal_key=cal_key, dq_or_5x5=int(np.bitwise_or.reduce(core.ravel().astype(np.int64)))))
     fig.suptitle(f"{cid}: {pts.rate_arcsec_h.iloc[0]:.1f}\"/h PA {pts.pa_deg.iloc[0]:.0f}  "
                  f"(cutouts {2 * H}x{2 * H} px = {2 * H * 0.11:.1f}\")", fontsize=9)
-    fig.subplots_adjust(top=0.72, wspace=0.05, left=0.01, right=0.99, bottom=0.02)
+    fig.subplots_adjust(top=1 - 0.9 / (3.0 * nrow + 0.4), wspace=0.05, hspace=0.3, left=0.01, right=0.99, bottom=0.02)
     fig.savefig(outdir / "cutouts.png", dpi=110)
     plt.close(fig)
     return info
@@ -169,12 +183,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scan-dir", default=str(SCAN))
     ap.add_argument("--programs", nargs="*", help="limit to these programs")
-    ap.add_argument("--cutouts", type=int, default=5, help="make cutouts for the N best tier-A objects (0 = none)")
+    ap.add_argument("--cutouts", type=int, default=5, help="make cutouts for the N best tier-A objects per program (0 = none)")
     ap.add_argument("--keep-images", action="store_true")
     a = ap.parse_args()
     scan_dir = Path(a.scan_dir)
 
-    tracks = pd.read_parquet(scan_dir / "tracks.parquet")
+    tracks = load_tracks(scan_dir)
     groups = pd.read_parquet(scan_dir / "groups.parquet")
     if a.programs:
         tracks = tracks[tracks.group.str.split("_").str[0].isin(a.programs)]
@@ -218,7 +232,8 @@ def main():
     cand = pd.DataFrame(rows)
     cand["status"] = [existing.set_index("id").status.get(i, "new") if len(existing) and i in set(existing.id) else
                       ("rejected" if sp else "new") for i, sp in zip(cand.id, cand.same_pixel)]
-    best = cand[cand.tier == "A"].sort_values(["n_points", "fit_rms_arcsec"], ascending=[False, True]).id.head(a.cutouts)
+    best = (cand[cand.tier == "A"].sort_values(["n_points", "fit_rms_arcsec"], ascending=[False, True])
+            .groupby("program").head(a.cutouts).id)  # N per program
 
     client = s3()
     for r in cand.itertuples():
@@ -247,6 +262,9 @@ def main():
         )
         if r.id in set(best):
             ev["cutout_dq"] = cutouts(r.id, p, outdir, client)
+            if not a.keep_images:  # ~207 MB each: free disk after every object
+                for f in (SCRATCH / "cal").glob("*.asdf"):
+                    f.unlink()
         (outdir / "evidence.json").write_text(json.dumps(ev, indent=2, default=float))
     if not a.keep_images:
         for f in (SCRATCH / "cal").glob("*.asdf"):

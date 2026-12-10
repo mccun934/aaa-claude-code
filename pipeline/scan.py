@@ -240,7 +240,9 @@ def main():
         g = pd.concat([done_g, pd.DataFrame(new_g)], ignore_index=True)
         g.to_parquet(gfile, index=False)
         if new_t or len(done_t):
-            pd.concat([done_t, pd.DataFrame(new_t)], ignore_index=True).to_parquet(tfile, index=False)
+            t = pd.concat([done_t, pd.DataFrame(new_t)], ignore_index=True)
+            t.to_parquet(tfile, index=False)  # all tracks: local only (gitignored, can exceed 100 MB)
+            t[t.n >= 4].to_parquet(outdir / "tracks_n4.parquet", index=False)  # committed subset vet.py needs
         if new_n or len(done_n):
             pd.concat([done_n, pd.DataFrame(new_n)], ignore_index=True).to_parquet(nfile, index=False)
         if new_k or len(done_k):

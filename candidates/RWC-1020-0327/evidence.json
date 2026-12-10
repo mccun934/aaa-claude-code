@@ -1,0 +1,89 @@
+{
+  "id": "RWC-1020-0327",
+  "tier": "B",
+  "status": "new",
+  "program": "1020",
+  "groups": [
+    "1020_WFI13_0102003007001001001_0001"
+  ],
+  "n_points": 4,
+  "n_tracks": 1,
+  "rate_arcsec_h": 132.0278216994024,
+  "pa_deg": 188.91367608361185,
+  "fit_rms_arcsec": 0.1137658037132373,
+  "mean_mag_ab": 25.96535587310791,
+  "mag_std_within_filter": NaN,
+  "points": [
+    {
+      "mjd": 61338.28913174768,
+      "ra": 247.02186086745945,
+      "dec": 74.77596885112573,
+      "x": 3443.98095703125,
+      "y": 2113.05078125,
+      "mag": 24.836910247802734,
+      "snr": 6.697536945343018,
+      "filter": "F213",
+      "fwhm": 0.17774735391139984,
+      "ellipticity": 0.03025694005191326,
+      "cat_key": "roman/public/1020/L4/r0102003007001001001_0002_wfi13_f213_cat.parquet"
+    },
+    {
+      "mjd": 61338.3015687963,
+      "ra": 247.01536438634722,
+      "dec": 74.76513211804024,
+      "x": 1388.093017578125,
+      "y": 2413.04296875,
+      "mag": 25.880573272705078,
+      "snr": 10.895679473876953,
+      "filter": "F062",
+      "fwhm": 0.1819714903831482,
+      "ellipticity": 0.009492987766861916,
+      "cat_key": "roman/public/1020/L4/r0102003007001002001_0001_wfi13_f062_cat.parquet"
+    },
+    {
+      "mjd": 61338.330757222226,
+      "ra": 247.0001967528793,
+      "dec": 74.73971619840192,
+      "x": 917.3452758789062,
+      "y": 1236.642578125,
+      "mag": 26.631824493408203,
+      "snr": 6.419454097747803,
+      "filter": "F106",
+      "fwhm": 0.6841464042663574,
+      "ellipticity": 0.5183081030845642,
+      "cat_key": "roman/public/1020/L4/r0102003007001003001_0004_wfi13_f106_cat.parquet"
+    },
+    {
+      "mjd": 61338.33902450232,
+      "ra": 246.99602223782193,
+      "dec": 74.73260855620838,
+      "x": 2691.470703125,
+      "y": 3333.84375,
+      "mag": 26.512115478515625,
+      "snr": 6.658465385437012,
+      "filter": "F129",
+      "fwhm": 0.22347576916217804,
+      "ellipticity": 0.21981343626976013,
+      "cat_key": "roman/public/1020/L4/r0102003007001004001_0002_wfi13_f129_cat.parquet"
+    }
+  ],
+  "checklist": {
+    "seen_in_independent_exposures": 4,
+    "min_snr": 6.419454097747803,
+    "not_same_detector_pixel": true,
+    "edge_ok": true,
+    "fit_rms_le_0p08_arcsec": false,
+    "in_known_asteroid_motion_envelope": false,
+    "motion_envelope": {
+      "pa_center": 105.53391398623657,
+      "pa_halfwidth": 109.44485824803485,
+      "rate_min": 1.8291622504277412,
+      "rate_max": 72.17725647912962,
+      "n_known": 46
+    },
+    "skybot_known_match": "none within 1.5 arcsec",
+    "known_objects_linked_in_same_groups": [],
+    "mpc_check": "pending (SkyBoT covers MPC orbits; run MPChecker before reporting)",
+    "human_review": "pending"
+  }
+}

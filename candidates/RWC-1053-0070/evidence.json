@@ -1,0 +1,140 @@
+{
+  "id": "RWC-1053-0070",
+  "tier": "A",
+  "status": "new",
+  "program": "1053",
+  "groups": [
+    "1053_WFI02_0105302004001001001_0001"
+  ],
+  "n_points": 5,
+  "n_tracks": 1,
+  "rate_arcsec_h": 27.96152193102246,
+  "pa_deg": 97.04515399521105,
+  "fit_rms_arcsec": 0.05628352376692202,
+  "mean_mag_ab": 24.279805755615236,
+  "mag_std_within_filter": 0.25069814920425415,
+  "points": [
+    {
+      "mjd": 61315.03271686922,
+      "ra": 278.56866458900095,
+      "dec": -10.093862533451706,
+      "x": 2052.5556640625,
+      "y": 609.68798828125,
+      "mag": 24.059789657592773,
+      "snr": 14.755687713623047,
+      "filter": "F062",
+      "fwhm": 0.3075522482395172,
+      "ellipticity": 0.20666536688804626,
+      "cat_key": "roman/public/1053/L4/r0105302004001001001_0001_wfi02_f062_cat.parquet"
+    },
+    {
+      "mjd": 61315.033702818284,
+      "ra": 278.5688362202523,
+      "dec": -10.093889790943136,
+      "x": 2065.531005859375,
+      "y": 609.0401000976562,
+      "mag": 24.529016494750977,
+      "snr": 10.659558296203613,
+      "filter": "F062",
+      "fwhm": 0.42650532722473145,
+      "ellipticity": 0.6125995516777039,
+      "cat_key": "roman/public/1053/L4/r0105302004001002001_0001_wfi02_f062_cat.parquet"
+    },
+    {
+      "mjd": 61315.03465262731,
+      "ra": 278.5689864222667,
+      "dec": -10.09390581049254,
+      "x": 2070.66015625,
+      "y": 606.4239501953125,
+      "mag": 24.447433471679688,
+      "snr": 11.19867992401123,
+      "filter": "F062",
+      "fwhm": 0.31497928500175476,
+      "ellipticity": 0.229346364736557,
+      "cat_key": "roman/public/1053/L4/r0105302004001002001_0002_wfi02_f062_cat.parquet"
+    },
+    {
+      "mjd": 61315.0361128588,
+      "ra": 278.5693049587992,
+      "dec": -10.093943454552251,
+      "x": 2072.522705078125,
+      "y": 602.42578125,
+      "mag": 24.244171142578125,
+      "snr": 9.343729019165039,
+      "filter": "F129",
+      "fwhm": 0.2661276161670685,
+      "ellipticity": 0.32609227299690247,
+      "cat_key": "roman/public/1053/L4/r0105302004001003001_0001_wfi02_f129_cat.parquet"
+    },
+    {
+      "mjd": 61315.038012476856,
+      "ra": 278.56964731049214,
+      "dec": -10.093984347662945,
+      "x": 2089.440185546875,
+      "y": 597.3615112304688,
+      "mag": 24.11861801147461,
+      "snr": 10.184876441955566,
+      "filter": "F129",
+      "fwhm": 0.26732122898101807,
+      "ellipticity": 0.33280977606773376,
+      "cat_key": "roman/public/1053/L4/r0105302004001004001_0002_wfi02_f129_cat.parquet"
+    }
+  ],
+  "checklist": {
+    "seen_in_independent_exposures": 5,
+    "min_snr": 9.343729019165039,
+    "not_same_detector_pixel": true,
+    "edge_ok": true,
+    "fit_rms_le_0p08_arcsec": true,
+    "in_known_asteroid_motion_envelope": true,
+    "motion_envelope": {
+      "pa_center": 106.69022372897025,
+      "pa_halfwidth": 19.669623605979666,
+      "rate_min": 12.460905986022706,
+      "rate_max": 72.71993146376956,
+      "n_known": 11
+    },
+    "skybot_known_match": "none within 1.5 arcsec",
+    "known_objects_linked_in_same_groups": [
+      {
+        "known": "2015 OS87",
+        "rate": 27.8,
+        "pa": 114.4
+      },
+      {
+        "known": "2015 OS87",
+        "rate": 101.9,
+        "pa": 65.4
+      },
+      {
+        "known": "2015 OS87",
+        "rate": 119.4,
+        "pa": 99.8
+      }
+    ],
+    "mpc_check": "pending (SkyBoT covers MPC orbits; run MPChecker before reporting)",
+    "human_review": "pending"
+  },
+  "cutout_dq": [
+    {
+      "cal_key": "roman/public/1053/L2/r0105302004001001001_0001_wfi02_f062_cal.asdf",
+      "dq_or_5x5": 0
+    },
+    {
+      "cal_key": "roman/public/1053/L2/r0105302004001002001_0001_wfi02_f062_cal.asdf",
+      "dq_or_5x5": 1073741824
+    },
+    {
+      "cal_key": "roman/public/1053/L2/r0105302004001002001_0002_wfi02_f062_cal.asdf",
+      "dq_or_5x5": 0
+    },
+    {
+      "cal_key": "roman/public/1053/L2/r0105302004001003001_0001_wfi02_f129_cal.asdf",
+      "dq_or_5x5": 0
+    },
+    {
+      "cal_key": "roman/public/1053/L2/r0105302004001004001_0002_wfi02_f129_cal.asdf",
+      "dq_or_5x5": 0
+    }
+  ]
+}

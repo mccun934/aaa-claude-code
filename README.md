@@ -5,7 +5,7 @@ Searching the public Nancy Grace Roman Space Telescope data
 sources, and other things worth a human look. Built to be driven by Claude Code;
 the rules it works by are in [`CLAUDE.md`](CLAUDE.md).
 
-Latest run: [`reports/2026-12-10.md`](reports/2026-12-10.md).
+Runs: [pilot](reports/2026-12-10.md) · [near-ecliptic movers scan](reports/2026-12-10-movers-scan.md).
 
 ## Setup
 
@@ -24,6 +24,10 @@ pip install -r requirements.txt
 | `pipeline/crossmatch.py` | Gaia DR3 cross-match with proper-motion propagation |
 | `pipeline/movers.py` | Moving-object search with a time-shuffled false-alarm test |
 | `pipeline/known_ssos.py` | Known asteroids (SkyBoT) predicted from Roman's position; recovery check |
+| `pipeline/exposures.py` | Per-exposure metadata (times, filter, footprint, spacecraft position) from L2 `wcs.asdf` into `data/exposures.parquet` |
+| `pipeline/scan.py` | Program-wide movers scan: groups repeat exposures per detector, links orphans, null test, known-object recovery (resumable) |
+| `pipeline/vet.py` | Merges tracks into candidate objects, assigns `RWC-<program>-<seq>` IDs and tiers, writes `evidence.json` + cutouts |
+| `pipeline/nullrate.py` | False-alarm calibration: real vs time-shuffled tracks per program after the tier-A cuts |
 
 Example:
 
@@ -31,6 +35,12 @@ Example:
 export ROMAN_SCRATCH=/tmp/roman_scratch
 python -I pipeline/movers.py --keys-file work/keys_1049_t2_wfi04.txt --out candidates/movers_1049_t2_wfi04_l4.parquet
 python -I pipeline/known_ssos.py --keys-file work/keys_1049_t2_wfi04.txt --out candidates/known_ssos_1049_t2_wfi04.parquet
+
+# whole programs
+python -I pipeline/exposures.py 1049 1083
+python -I pipeline/scan.py --programs 1049 1083
+python -I pipeline/vet.py --scan-dir candidates/scan --cutouts 3
+python -I pipeline/nullrate.py --scan-dir candidates/scan
 ```
 
 ## Layout
@@ -39,7 +49,7 @@ python -I pipeline/known_ssos.py --keys-file work/keys_1049_t2_wfi04.txt --out c
 CLAUDE.md          goals, false-positive checklist, data facts, lessons
 data/programs.csv  per-program summary of the bucket
 work/keys_*.txt    the exact S3 keys each run used
-candidates/        tracks, orphans, known-object checks (parquet)
+candidates/        candidates.parquet, RWC-*/ (evidence.json, cutouts.png), scan/ (groups, tracks, known, nulls)
 reports/           one markdown report per run + figures
 ```
 

@@ -137,6 +137,11 @@
     "skybot_known_match": "none within 1.5 arcsec",
     "known_objects_linked_in_same_groups": [
       {
+        "known": "2003 EF49",
+        "rate": 27.9,
+        "pa": 123.0
+      },
+      {
         "known": "2009 WP295",
         "rate": 33.9,
         "pa": 130.1
@@ -150,48 +155,9 @@
         "known": "2009 WP295",
         "rate": 92.3,
         "pa": 81.2
-      },
-      {
-        "known": "2003 EF49",
-        "rate": 27.9,
-        "pa": 123.0
       }
     ],
     "mpc_check": "pending (SkyBoT covers MPC orbits; run MPChecker before reporting)",
     "human_review": "pending"
-  },
-  "cutout_dq": [
-    {
-      "cal_key": "roman/public/1049/L2/r0104903003001001001_0001_wfi17_f062_cal.asdf",
-      "dq_or_5x5": 0
-    },
-    {
-      "cal_key": "roman/public/1049/L2/r0104903003001001001_0002_wfi17_f062_cal.asdf",
-      "dq_or_5x5": 32769
-    },
-    {
-      "cal_key": "roman/public/1049/L2/r0104903003001001001_0003_wfi18_f062_cal.asdf",
-      "dq_or_5x5": 0
-    },
-    {
-      "cal_key": "roman/public/1049/L2/r0104903003001001001_0004_wfi18_f062_cal.asdf",
-      "dq_or_5x5": 0
-    },
-    {
-      "cal_key": "roman/public/1049/L2/r0104903003001002002_0001_wfi17_f158_cal.asdf",
-      "dq_or_5x5": 0
-    },
-    {
-      "cal_key": "roman/public/1049/L2/r0104903003001002002_0002_wfi17_f158_cal.asdf",
-      "dq_or_5x5": 0
-    },
-    {
-      "cal_key": "roman/public/1049/L2/r0104903003001002002_0003_wfi18_f158_cal.asdf",
-      "dq_or_5x5": 4096
-    },
-    {
-      "cal_key": "roman/public/1049/L2/r0104903003001002002_0004_wfi18_f158_cal.asdf",
-      "dq_or_5x5": 0
-    }
-  ]
+  }
 }

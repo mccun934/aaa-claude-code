@@ -5,3 +5,4 @@ catalogs/
 __pycache__/
 *.pyc
 *.asdf
+candidates/scan*/tracks.parquet

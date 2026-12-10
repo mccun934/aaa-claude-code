@@ -1,0 +1,89 @@
+{
+  "id": "RWC-1053-0437",
+  "tier": "B",
+  "status": "new",
+  "program": "1053",
+  "groups": [
+    "1053_WFI10_0105302007001001001_0001"
+  ],
+  "n_points": 4,
+  "n_tracks": 1,
+  "rate_arcsec_h": 96.17484954994738,
+  "pa_deg": 329.99773671968666,
+  "fit_rms_arcsec": 0.1106095193919666,
+  "mean_mag_ab": 23.63245677947998,
+  "mag_std_within_filter": 0.288258820772171,
+  "points": [
+    {
+      "mjd": 61315.07166901621,
+      "ra": 293.7654819206408,
+      "dec": 21.352123150312085,
+      "x": 1188.052978515625,
+      "y": 4054.198486328125,
+      "mag": 22.53200912475586,
+      "snr": 25.8704776763916,
+      "filter": "F184",
+      "fwhm": 0.2649718225002289,
+      "ellipticity": 0.547139048576355,
+      "cat_key": "roman/public/1053/L4/r0105302007001001001_0001_wfi10_f184_cat.parquet"
+    },
+    {
+      "mjd": 61315.076195497684,
+      "ra": 293.76398272992805,
+      "dec": 21.354622585744607,
+      "x": 1113.3831787109375,
+      "y": 4009.495361328125,
+      "mag": 23.705856323242188,
+      "snr": 16.370342254638672,
+      "filter": "F129",
+      "fwhm": 0.2500803470611572,
+      "ellipticity": 0.17991913855075836,
+      "cat_key": "roman/public/1053/L4/r0105302007001004001_0001_wfi10_f129_cat.parquet"
+    },
+    {
+      "mjd": 61315.077145306714,
+      "ra": 293.7636252475233,
+      "dec": 21.35514260384891,
+      "x": 1094.4498291015625,
+      "y": 4000.718994140625,
+      "mag": 23.29819679260254,
+      "snr": 22.05181312561035,
+      "filter": "F129",
+      "fwhm": 0.3124794065952301,
+      "ellipticity": 0.48911982774734497,
+      "cat_key": "roman/public/1053/L4/r0105302007001004001_0002_wfi10_f129_cat.parquet"
+    },
+    {
+      "mjd": 61315.07860554398,
+      "ra": 293.7630724736656,
+      "dec": 21.355984774134402,
+      "x": 1058.0128173828125,
+      "y": 3985.541259765625,
+      "mag": 24.993764877319336,
+      "snr": 9.18693733215332,
+      "filter": "F062",
+      "fwhm": 0.1961308866739273,
+      "ellipticity": 0.11991669982671738,
+      "cat_key": "roman/public/1053/L4/r0105302007001005001_0001_wfi10_f062_cat.parquet"
+    }
+  ],
+  "checklist": {
+    "seen_in_independent_exposures": 4,
+    "min_snr": 9.18693733215332,
+    "not_same_detector_pixel": true,
+    "edge_ok": true,
+    "fit_rms_le_0p08_arcsec": false,
+    "in_known_asteroid_motion_envelope": false,
+    "motion_envelope": {
+      "pa_center": 106.69022372897025,
+      "pa_halfwidth": 19.669623605979666,
+      "rate_min": 12.460905986022706,
+      "rate_max": 72.71993146376956,
+      "n_known": 11
+    },
+    "skybot_known_match": "none within 1.5 arcsec",
+    "known_objects_linked_in_same_groups": [],
+    "mpc_check": "pending (SkyBoT covers MPC orbits; run MPChecker before reporting)",
+    "human_review": "pending"
+  }
+}

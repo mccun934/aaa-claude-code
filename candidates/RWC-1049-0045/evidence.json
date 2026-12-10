@@ -154,39 +154,5 @@
     ],
     "mpc_check": "pending (SkyBoT covers MPC orbits; run MPChecker before reporting)",
     "human_review": "pending"
-  },
-  "cutout_dq": [
-    {
-      "cal_key": "roman/public/1049/L2/r0104903003001001002_0001_wfi12_f062_cal.asdf",
-      "dq_or_5x5": 4
-    },
-    {
-      "cal_key": "roman/public/1049/L2/r0104903003001001002_0002_wfi03_f062_cal.asdf",
-      "dq_or_5x5": 4
-    },
-    {
-      "cal_key": "roman/public/1049/L2/r0104903003001001002_0003_wfi03_f062_cal.asdf",
-      "dq_or_5x5": 4
-    },
-    {
-      "cal_key": "roman/public/1049/L2/r0104903003001001002_0004_wfi12_f062_cal.asdf",
-      "dq_or_5x5": 4
-    },
-    {
-      "cal_key": "roman/public/1049/L2/r0104903003001002001_0001_wfi12_f158_cal.asdf",
-      "dq_or_5x5": 0
-    },
-    {
-      "cal_key": "roman/public/1049/L2/r0104903003001002001_0002_wfi03_f158_cal.asdf",
-      "dq_or_5x5": 0
-    },
-    {
-      "cal_key": "roman/public/1049/L2/r0104903003001002001_0003_wfi03_f158_cal.asdf",
-      "dq_or_5x5": 4
-    },
-    {
-      "cal_key": "roman/public/1049/L2/r0104903003001002001_0004_wfi12_f158_cal.asdf",
-      "dq_or_5x5": 2048
-    }
-  ]
+  }
 }
