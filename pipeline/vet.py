@@ -120,8 +120,13 @@ def assign_ids(pts, existing):
     for k in known.values():
         p, n = k.split("-")[1], int(k.split("-")[2])
         seq[p] = max(seq.get(p, 0), n)
-    ids = []
-    for _, r in first.iterrows():
+    ids, used = [], set()
+    first = first.sort_values(["group", "track"])
+    for i, r in first.iterrows():
+        if r.key in used:  # two objects branching from one detection (crowded fields): make the key unique
+            r.key = f"{r.key}|t{r.track}"
+            first.at[i, "key"] = r.key
+        used.add(r.key)
         if r.key in known:
             ids.append(known[r.key])
         else:
@@ -260,7 +265,12 @@ def main():
                 human_review="pending",
             ),
         )
-        if r.id in set(best):
+        old_ev = outdir / "evidence.json"
+        if old_ev.exists() and (outdir / "cutouts.png").exists():  # keep earlier cutout DQ on re-vet
+            prev = json.loads(old_ev.read_text()).get("cutout_dq")
+            if prev:
+                ev["cutout_dq"] = prev
+        if r.id in set(best) and "cutout_dq" not in ev:
             ev["cutout_dq"] = cutouts(r.id, p, outdir, client)
             if not a.keep_images:  # ~207 MB each: free disk after every object
                 for f in (SCRATCH / "cal").glob("*.asdf"):
@@ -270,7 +280,7 @@ def main():
         for f in (SCRATCH / "cal").glob("*.asdf"):
             f.unlink()
     out = cand.drop(columns=[c for c in cand.columns if c.startswith("x_")])
-    keep = existing[~existing.id.isin(out.id)] if len(existing) else existing
+    keep = existing[~existing.id.isin(out.id) & ~existing.key.isin(out.key)] if len(existing) else existing
     pd.concat([keep, out], ignore_index=True).to_parquet(CANDS, index=False)
     print(out.groupby(["program", "tier"]).size().to_string())
     print(f"{len(out)} candidate objects -> {CANDS}; cutouts for {list(best)}")

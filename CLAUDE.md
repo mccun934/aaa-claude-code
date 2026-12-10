@@ -68,6 +68,18 @@ commit message, or dataset card; a human decides that.
 - Galactic Bulge (1054) is too crowded for catalog-based orphan detection
   (median neighbour distance ~1 px) and simple shift-and-subtract leaves
   undersampled-PSF residuals. Needs PSF-matched difference imaging.
+- Movers scan (2026-12-10, `scan.py` → `vet.py` → `nullrate.py`): tier A =
+  ≥4 pts, within-filter mag std ≤0.3, fit rms ≤0.08″, inside the program's
+  known-asteroid motion envelope. Tier-A purity from the null test: 0.96–0.98 in
+  sparse fields (1020, 1049), 0.90 in 1083, **0.40 in 1093 and 0.78 in 1053:
+  don't trust those**. Build the envelope only from clean known links
+  (`known_frac ≥ 0.75`, rms ≤ 0.08″); mislinks blew it up to ±100°.
+- Several "objects" in one visit on different detectors with the same magnitude
+  = systematic until proven otherwise (1093 visit 0109301001001006001).
+- 1086 is a tiling with no revisits: nothing to link. 1052 has no L4 catalogs.
+- Cutouts cost ~207 MB per epoch: sample ≤ 12 epochs and delete the images after
+  each object (a 96-point object filled the 60 GB disk). The full
+  `tracks.parquet` exceeds GitHub's 100 MB limit: commit only `tracks_n4.parquet`.
 
 ## Compute & storage rules
 

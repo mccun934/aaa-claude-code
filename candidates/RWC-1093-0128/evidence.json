@@ -390,15 +390,16 @@
     "in_known_asteroid_motion_envelope": true,
     "motion_envelope": {
       "pa_center": 116.66699305887468,
-      "pa_halfwidth": 48.889734552236575,
-      "rate_min": 10.963644213192122,
-      "rate_max": 80.46411872139608,
+      "pa_halfwidth": 48.88527016761042,
+      "rate_min": 12.558040647990374,
+      "rate_max": 80.44209654086752,
       "n_known": 22
     },
     "skybot_known_match": "none within 1.5 arcsec",
     "known_objects_linked_in_same_groups": [],
     "mpc_check": "pending (SkyBoT covers MPC orbits; run MPChecker before reporting)",
-    "human_review": "pending"
+    "human_review": "pending",
+    "review_note": "SUSPECTED SYSTEMATIC: 4 tier-A objects in the same visit (0109301001001006001) on 4 detectors, all mag ~22.65, similar motion; check WCS/drift for this visit before trusting"
   },
   "cutout_dq": [
     {

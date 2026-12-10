@@ -1,7 +1,7 @@
 {
   "id": "RWC-1053-0065",
   "tier": "A",
-  "status": "new",
+  "status": "rejected",
   "program": "1053",
   "groups": [
     "1053_WFI02_0105302002001001001_0001"
@@ -75,16 +75,17 @@
     "fit_rms_le_0p08_arcsec": true,
     "in_known_asteroid_motion_envelope": true,
     "motion_envelope": {
-      "pa_center": 106.69022372897025,
-      "pa_halfwidth": 19.669623605979666,
-      "rate_min": 12.460905986022706,
-      "rate_max": 72.71993146376956,
-      "n_known": 11
+      "pa_center": 107.71664149384556,
+      "pa_halfwidth": 19.026491337613287,
+      "rate_min": 18.039676974125083,
+      "rate_max": 68.96373715232117,
+      "n_known": 7
     },
     "skybot_known_match": "none within 1.5 arcsec",
     "known_objects_linked_in_same_groups": [],
     "mpc_check": "pending (SkyBoT covers MPC orbits; run MPChecker before reporting)",
-    "human_review": "pending"
+    "human_review": "pending",
+    "review_note": "visual review: detections on diffraction spikes/nebulosity of bright stars"
   },
   "cutout_dq": [
     {

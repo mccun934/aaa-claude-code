@@ -128,9 +128,9 @@
     "in_known_asteroid_motion_envelope": true,
     "motion_envelope": {
       "pa_center": 116.66699305887468,
-      "pa_halfwidth": 48.889734552236575,
-      "rate_min": 10.963644213192122,
-      "rate_max": 80.46411872139608,
+      "pa_halfwidth": 48.88527016761042,
+      "rate_min": 12.558040647990374,
+      "rate_max": 80.44209654086752,
       "n_known": 22
     },
     "skybot_known_match": "none within 1.5 arcsec",

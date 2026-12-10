@@ -75,11 +75,11 @@
     "fit_rms_le_0p08_arcsec": true,
     "in_known_asteroid_motion_envelope": true,
     "motion_envelope": {
-      "pa_center": 105.53391398623657,
-      "pa_halfwidth": 109.44485824803485,
-      "rate_min": 1.8291622504277412,
-      "rate_max": 72.17725647912962,
-      "n_known": 46
+      "pa_center": 108.98576698318521,
+      "pa_halfwidth": 105.01375599309858,
+      "rate_min": 1.8489603491276831,
+      "rate_max": 18.289957540155733,
+      "n_known": 41
     },
     "skybot_known_match": "none within 1.5 arcsec",
     "known_objects_linked_in_same_groups": [],
