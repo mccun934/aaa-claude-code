@@ -191,6 +191,12 @@
     "edge_ok": true,
     "fit_rms_le_0p08_arcsec": true,
     "in_known_asteroid_motion_envelope": true,
+    "trail_consistent_with_motion": {
+      "ok": true,
+      "fwhm_ratio": 0.872,
+      "threshold": 0.621,
+      "note": "median FWHM / expected for rate x exptime trail; threshold = 5th pct of known asteroids"
+    },
     "motion_envelope": {
       "pa_center": 82.79279747347039,
       "pa_halfwidth": 48.31200461231021,

@@ -1,6 +1,6 @@
 {
   "id": "RWC-1020-0093",
-  "tier": "A",
+  "tier": "B",
   "status": "new",
   "program": "1020",
   "groups": [
@@ -74,6 +74,12 @@
     "edge_ok": true,
     "fit_rms_le_0p08_arcsec": true,
     "in_known_asteroid_motion_envelope": true,
+    "trail_consistent_with_motion": {
+      "ok": false,
+      "fwhm_ratio": 0.437,
+      "threshold": 0.621,
+      "note": "median FWHM / expected for rate x exptime trail; threshold = 5th pct of known asteroids"
+    },
     "motion_envelope": {
       "pa_center": 108.98576698318521,
       "pa_halfwidth": 105.01375599309858,

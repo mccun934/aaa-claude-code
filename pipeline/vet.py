@@ -111,6 +111,33 @@ def in_envelope(rate, pa, e):
     return bool(dpa <= e["pa_halfwidth"] and e["rate_min"] <= rate <= e["rate_max"])
 
 
+TRAIL_K = 0.65  # FWHM grows as sqrt(psf^2 + (K * trail)^2); fitted on known asteroids, 2026-12-13
+EXPOSURES = REPO / "data" / "exposures.parquet"
+
+
+def _exptime(cat_keys, exptime):
+    cal = cat_keys.str.replace("/L4/", "/L2/").str.replace("_cat.parquet", "_cal.asdf")
+    return exptime.reindex(cal).values
+
+
+def trail_ratio(p, rate, psf, exptime):
+    """Median over detections of measured FWHM / FWHM expected for a source trailing at `rate` ("/h)."""
+    trail = rate * _exptime(p.cat_key, exptime) / 3600
+    f0 = p["filter"].map(psf).fillna(np.median(list(psf.values())))
+    return float(np.nanmedian(p.fwhm.values / np.sqrt(f0 ** 2 + (TRAIL_K * trail) ** 2)))
+
+
+def trail_calibration(tracks, exptime):
+    """From clean known-asteroid tracks: PSF FWHM per filter (short trails) and the 5th percentile of the
+    per-track trail ratio. Real movers trail; faint chance alignments of noise/CR peaks are too sharp."""
+    k = tracks[(tracks.known_id != "") & (tracks.known_frac >= 0.75) & (tracks.rms_arcsec <= MAX_RMS_A)].copy()
+    k["trail"] = k.rate_arcsec_h * _exptime(k.cat_key, exptime) / 3600
+    psf = k[k.trail < 0.2].groupby("filter").fwhm.median().to_dict()
+    r = [trail_ratio(d, d.rate_arcsec_h.iloc[0], psf, exptime) for _, d in k.groupby(["group", "track"])]
+    return dict(psf_fwhm=psf, k=TRAIL_K, threshold=float(np.percentile(r, 5)), known_median=float(np.median(r)),
+                n_known_tracks=len(r))
+
+
 def assign_ids(pts, existing):
     first = pts.sort_values("mjd").groupby(["group", "track"]).first().reset_index()
     first["key"] = first.group + "|" + first.cat_key.str.split("/").str[-1] + "|" + \
@@ -205,6 +232,10 @@ def main():
         return
     pts = consolidate(pts)
     env = motion_envelope(tracks)
+    exptime = pd.read_parquet(EXPOSURES, columns=["key", "exptime"]).set_index("key").exptime
+    tcal = trail_calibration(tracks, exptime)
+    print(f"trail calibration: {tcal['n_known_tracks']} known tracks, median ratio {tcal['known_median']:.2f}, "
+          f"5th pct {tcal['threshold']:.2f}", flush=True)
     # representative track per object: most points, then best fit
     rep = (pts.drop_duplicates(["group", "track"]).sort_values(["n", "rms_arcsec"], ascending=[False, True])
            .drop_duplicates("obj")[["obj", "group", "track"]])
@@ -224,13 +255,16 @@ def main():
         same_pixel = bool((dxy[np.triu_indices(len(p), 1)] < 2.0).any())
         e = env.get(prog)
         inenv = in_envelope(r0.rate_arcsec_h, r0.pa_deg, e)
-        tier = "A" if (inenv and r0.rms_arcsec <= MAX_RMS_A and not same_pixel) else "B"
+        tr = trail_ratio(p, r0.rate_arcsec_h, tcal["psf_fwhm"], exptime)
+        trail_ok = bool(tr >= tcal["threshold"])
+        tier = "A" if (inenv and r0.rms_arcsec <= MAX_RMS_A and not same_pixel and trail_ok) else "B"
         kg = kt[kt.group.isin(p.group.unique())]
         rows.append(dict(id=cid, key=ids.set_index("id").key[cid], program=prog, tier=tier,
                          group=r0.group, n_tracks=int(p[["group", "track"]].drop_duplicates().shape[0]),
                          n_points=len(p), rate_arcsec_h=float(r0.rate_arcsec_h), pa_deg=float(r0.pa_deg),
                          fit_rms_arcsec=float(r0.rms_arcsec), mean_mag_ab=float(p.mag.mean()),
                          mag_std_within_filter=float(r0.mag_std), in_motion_envelope=inenv, same_pixel=same_pixel,
+                         trail_ratio=tr, trail_consistent=trail_ok,
                          ra=float(p.ra.iloc[0]), dec=float(p.dec.iloc[0]), mjd=float(p.mjd.iloc[0]),
                          x_pts=p, x_g=g, x_known=[dict(known=x.known_id, rate=round(x.rate_arcsec_h, 1),
                                                    pa=round(x.pa_deg, 1)) for x in kg.itertuples()]))
@@ -258,6 +292,10 @@ def main():
                 edge_ok=True,  # orphans pre-filtered at >= 25 px from the edge
                 fit_rms_le_0p08_arcsec=bool(r.fit_rms_arcsec <= MAX_RMS_A),
                 in_known_asteroid_motion_envelope=r.in_motion_envelope,
+                trail_consistent_with_motion=dict(ok=r.trail_consistent, fwhm_ratio=round(r.trail_ratio, 3),
+                                                  threshold=round(tcal["threshold"], 3),
+                                                  note="median FWHM / expected for rate x exptime trail; "
+                                                       "threshold = 5th pct of known asteroids"),
                 motion_envelope=env.get(r.program),
                 skybot_known_match="none within 1.5 arcsec" if bool(g.get("skybot_ok", True)) else "SKYBOT QUERY FAILED",
                 known_objects_linked_in_same_groups=r.x_known,
@@ -270,6 +308,10 @@ def main():
             prev = json.loads(old_ev.read_text()).get("cutout_dq")
             if prev:
                 ev["cutout_dq"] = prev
+        if old_ev.exists():  # keep human/visual review notes across re-vets
+            note = json.loads(old_ev.read_text()).get("checklist", {}).get("review_note")
+            if note:
+                ev["checklist"]["review_note"] = note
         if r.id in set(best) and "cutout_dq" not in ev:
             ev["cutout_dq"] = cutouts(r.id, p, outdir, client)
             if not a.keep_images:  # ~207 MB each: free disk after every object
