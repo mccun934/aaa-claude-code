@@ -84,6 +84,8 @@ commit message, or dataset card; a human decides that.
 - Known-object check (2026-12-13): JPL `sb_ident` accepts Roman's geocentric
   state (`xobs`, km, ICRF) and agrees with our parallax-corrected SkyBoT to
   0.04–0.12″. ~85–140 s per query, so query once per scan group (`mpccheck.py`).
+  Match on position **and** rate (≤ 60″, Δrate ≤ max(1″/h, 10%)): short-arc
+  known orbits were 2–41″ off, and a 4.5″ neighbour was a different object.
 - Real movers trail: catalog FWHM ≈ sqrt(PSF² + (0.65 × rate × exptime)²).
   Faint chance alignments of noise/CR peaks are too sharp for their implied
   motion. `vet.py` requires FWHM ratio ≥ 5th pct of known tracks (0.62); this
