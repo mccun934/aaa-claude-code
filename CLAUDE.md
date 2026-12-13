@@ -81,6 +81,18 @@ commit message, or dataset card; a human decides that.
   each object (a 96-point object filled the 60 GB disk). The full
   `tracks.parquet` exceeds GitHub's 100 MB limit: commit only `tracks_n4.parquet`.
 
+- Known-object check (2026-12-13): JPL `sb_ident` accepts Roman's geocentric
+  state (`xobs`, km, ICRF) and agrees with our parallax-corrected SkyBoT to
+  0.04–0.12″. ~85–140 s per query, so query once per scan group (`mpccheck.py`).
+- Real movers trail: catalog FWHM ≈ sqrt(PSF² + (0.65 × rate × exptime)²).
+  Faint chance alignments of noise/CR peaks are too sharp for their implied
+  motion. `vet.py` requires FWHM ratio ≥ 5th pct of known tracks (0.62); this
+  cut 34 of 61 tier-A objects in 1083 (long exposures, long trails).
+- Single-night arcs (≤ 14 h) do **not** constrain distance or orbit: statistical
+  ranging on 4 known asteroids put them at 1.3–11× their true distance
+  (inter-visit astrometric systematics ~0.02–0.04″). No current program revisits
+  a field on another night within days; don't claim orbit classes.
+
 ## Compute & storage rules
 
 - Containers are ephemeral (4 CPU / 15 GB RAM / ~60 GB disk). **Stream**

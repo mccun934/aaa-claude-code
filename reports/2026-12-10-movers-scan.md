@@ -10,6 +10,9 @@ cuts that keep 95% of known asteroids. The time-shuffled null test predicts
 about 57 false tracks among the ~710 tier-A tracks behind them (8%). Most of that
 false-alarm budget is in program 1083.
 
+> **Update 2026-12-13:** after a trail-consistency cut, tier A is 216 objects, and
+> the JPL known-object check has been run. See [2026-12-13](2026-12-13.md).
+
 Visual review of 15 cutout sets:
 
 - 9 look like real compact sources moving across the sky.
@@ -113,6 +116,10 @@ The 283 tier-A objects quoted above include the 2 that visual review rejected.
 
 Long arcs like these are the strongest candidates in the set. Arcs of 14 h may
 be enough for a preliminary orbit.
+
+> **Update 2026-12-13:** they are not. Tested on known asteroids, single-night
+> arcs give biased distances, and tier A now also requires trail-consistent
+> FWHM (216 objects). See [2026-12-13](2026-12-13.md).
 
 ## 4. Visual review of the cutouts
 

@@ -5,7 +5,7 @@ Searching the public Nancy Grace Roman Space Telescope data
 sources, and other things worth a human look. Built to be driven by Claude Code;
 the rules it works by are in [`CLAUDE.md`](CLAUDE.md).
 
-Runs: [pilot](reports/2026-12-10.md) · [near-ecliptic movers scan](reports/2026-12-10-movers-scan.md).
+Runs: [pilot](reports/2026-12-10.md) · [near-ecliptic movers scan](reports/2026-12-10-movers-scan.md) · [known-object check, trail vetting, orbit tests](reports/2026-12-13.md).
 
 ## Setup
 
@@ -28,6 +28,8 @@ pip install -r requirements.txt
 | `pipeline/scan.py` | Program-wide movers scan: groups repeat exposures per detector, links orphans, null test, known-object recovery (resumable) |
 | `pipeline/vet.py` | Merges tracks into candidate objects, assigns `RWC-<program>-<seq>` IDs and tiers, writes `evidence.json` + cutouts |
 | `pipeline/nullrate.py` | False-alarm calibration: real vs time-shuffled tracks per program after the tier-A cuts |
+| `pipeline/mpccheck.py` | Independent known-object check: JPL `sb_ident` queried from Roman's own position (one query per scan group) |
+| `pipeline/orbitfit.py` | Short-arc statistical ranging. **Calibrated negative for single-night arcs**: see its docstring |
 
 Example:
 
@@ -41,6 +43,7 @@ python -I pipeline/exposures.py 1049 1083
 python -I pipeline/scan.py --programs 1049 1083
 python -I pipeline/vet.py --scan-dir candidates/scan --cutouts 3
 python -I pipeline/nullrate.py --scan-dir candidates/scan
+python -I pipeline/mpccheck.py --tier A
 ```
 
 ## Layout
