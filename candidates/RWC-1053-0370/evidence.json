@@ -105,7 +105,7 @@
         "pa": 138.2
       }
     ],
-    "mpc_check": "pending (SkyBoT covers MPC orbits; run MPChecker before reporting)",
+    "mpc_check": "pending: run pipeline/mpccheck.py",
     "human_review": "pending"
   }
 }

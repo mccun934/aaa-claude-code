@@ -110,7 +110,17 @@
         "pa": 125.5
       }
     ],
-    "mpc_check": "pending (SkyBoT covers MPC orbits; run MPChecker before reporting)",
+    "mpc_check": {
+      "service": "JPL sb_ident two-pass; observer = Roman geocentric ICRF state",
+      "mjd_ref": 61382.13369359374,
+      "fov_halfwidth_deg": 0.05,
+      "objects_in_fov": 1,
+      "nearest": "664484 (2008 RZ53)",
+      "nearest_sep_arcsec": 149.32,
+      "identified_as": "",
+      "rule": "same object if sep <= 60\" and rate difference <= max(1\"/h, 10%)",
+      "error": ""
+    },
     "human_review": "pending"
   }
 }

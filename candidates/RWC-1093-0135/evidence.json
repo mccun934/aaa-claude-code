@@ -206,7 +206,17 @@
     },
     "skybot_known_match": "none within 1.5 arcsec",
     "known_objects_linked_in_same_groups": [],
-    "mpc_check": "pending (SkyBoT covers MPC orbits; run MPChecker before reporting)",
+    "mpc_check": {
+      "service": "JPL sb_ident two-pass; observer = Roman geocentric ICRF state",
+      "mjd_ref": 61328.51319457176,
+      "fov_halfwidth_deg": 0.05,
+      "objects_in_fov": 1,
+      "nearest": "(2025 OH182)",
+      "nearest_sep_arcsec": 205.22,
+      "identified_as": "",
+      "rule": "same object if sep <= 60\" and rate difference <= max(1\"/h, 10%)",
+      "error": ""
+    },
     "human_review": "pending",
     "review_note": "SUSPECTED SYSTEMATIC: 4 tier-A objects in the same visit (0109301001001006001) on 4 detectors, all mag ~22.65, similar motion; check WCS/drift for this visit before trusting"
   }

@@ -727,7 +727,17 @@
         "pa": 107.6
       }
     ],
-    "mpc_check": "pending (SkyBoT covers MPC orbits; run MPChecker before reporting)",
+    "mpc_check": {
+      "service": "JPL sb_ident two-pass; observer = Roman geocentric ICRF state",
+      "mjd_ref": 61313.88347381944,
+      "fov_halfwidth_deg": 0.05,
+      "objects_in_fov": 2,
+      "nearest": "520366 (2014 HW162)",
+      "nearest_sep_arcsec": 96.07,
+      "identified_as": "",
+      "rule": "same object if sep <= 60\" and rate difference <= max(1\"/h, 10%)",
+      "error": ""
+    },
     "human_review": "pending"
   }
 }

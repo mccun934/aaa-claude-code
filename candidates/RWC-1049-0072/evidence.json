@@ -1,7 +1,7 @@
 {
   "id": "RWC-1049-0072",
   "tier": "A",
-  "status": "new",
+  "status": "rejected",
   "program": "1049",
   "groups": [
     "1049_WFI18_0104903003001001002_0001"
@@ -105,7 +105,18 @@
         "pa": 338.3
       }
     ],
-    "mpc_check": "pending (SkyBoT covers MPC orbits; run MPChecker before reporting)",
-    "human_review": "pending"
+    "mpc_check": {
+      "service": "JPL sb_ident two-pass; observer = Roman geocentric ICRF state",
+      "mjd_ref": 61382.12624326389,
+      "fov_halfwidth_deg": 0.109,
+      "objects_in_fov": 14,
+      "nearest": "(2021 RT29)",
+      "nearest_sep_arcsec": 11.6,
+      "identified_as": "(2021 RT29)",
+      "rule": "same object if sep <= 60\" and rate difference <= max(1\"/h, 10%)",
+      "error": ""
+    },
+    "human_review": "pending",
+    "review_note": "identified with known asteroid (2021 RT29) (JPL sb_ident from Roman: 11.6\" away, rate within 0.47\"/h); missed by the 1.5\" SkyBoT match"
   }
 }

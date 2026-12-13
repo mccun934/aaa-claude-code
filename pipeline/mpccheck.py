@@ -110,6 +110,28 @@ def check_points(pts, exps, hw_deg):
     return res
 
 
+def identify(res, max_sep=60.0, max_dv=1.0, max_dv_frac=0.10):
+    """A known object is the same as the candidate only if it is near AND moves the same way:
+    sep <= max_sep" and rate difference <= max(max_dv "/h, max_dv_frac x rate). Position alone is not
+    enough (2026-12-13: a 4.5" neighbour moved at 2.4x the candidate's rate; true matches of
+    short-arc orbits were 2-41" off but agreed to <= 0.7"/h)."""
+    ident, sep, dv = [], [], []
+    for r in res.itertuples():
+        v = np.hypot(r.cand_ra_rate, r.cand_dec_rate)
+        best = None
+        for o in json.loads(r.within_60arcsec):
+            if o.get("ra_rate") is None or not np.isfinite(v) or o["sep_arcsec"] > max_sep:
+                continue
+            d = float(np.hypot(r.cand_ra_rate - o["ra_rate"], r.cand_dec_rate - o["dec_rate"]))
+            if d <= max(max_dv, max_dv_frac * v) and (best is None or d < best[2]):
+                best = (o["name"], o["sep_arcsec"], d)
+        ident.append(best[0] if best else "")
+        sep.append(best[1] if best else np.nan)
+        dv.append(best[2] if best else np.nan)
+    return res.assign(identified_as=ident, identified_sep_arcsec=sep, identified_dv_arcsec_h=dv,
+                      known_match=[bool(i) for i in ident])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tier", default="A")
@@ -152,8 +174,9 @@ def main():
                       f"{r['nearest_sep_arcsec']:.1f}\" {r['error']}", flush=True)
             if (i + 1) % 5 == 0 or i == len(jobs) - 1:
                 pd.concat([done, pd.DataFrame(rows)], ignore_index=True).to_parquet(out_f, index=False)
-    res = pd.read_parquet(out_f)
-    print(f"{len(res)} checked; {int(res.known_match.sum())} match a known object within {a.match_arcsec}\"; "
+    res = identify(pd.read_parquet(out_f))
+    res.to_parquet(out_f, index=False)
+    print(f"{len(res)} checked; {int(res.known_match.sum())} identified with a known object (position + rate); "
           f"{int((res.error != '').sum())} errors")
 
 

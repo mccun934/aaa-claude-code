@@ -1,7 +1,7 @@
 {
   "id": "RWC-1049-0057",
   "tier": "A",
-  "status": "new",
+  "status": "rejected",
   "program": "1049",
   "groups": [
     "1049_WFI14_0104903003001001002_0001"
@@ -115,7 +115,18 @@
         "pa": 122.0
       }
     ],
-    "mpc_check": "pending (SkyBoT covers MPC orbits; run MPChecker before reporting)",
-    "human_review": "pending"
+    "mpc_check": {
+      "service": "JPL sb_ident two-pass; observer = Roman geocentric ICRF state",
+      "mjd_ref": 61382.12741978587,
+      "fov_halfwidth_deg": 0.05,
+      "objects_in_fov": 6,
+      "nearest": "(2016 TS216)",
+      "nearest_sep_arcsec": 12.22,
+      "identified_as": "(2016 TS216)",
+      "rule": "same object if sep <= 60\" and rate difference <= max(1\"/h, 10%)",
+      "error": ""
+    },
+    "human_review": "pending",
+    "review_note": "identified with known asteroid (2016 TS216) (JPL sb_ident from Roman: 12.2\" away, rate within 0.66\"/h); missed by the 1.5\" SkyBoT match"
   }
 }

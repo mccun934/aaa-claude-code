@@ -167,7 +167,17 @@
     },
     "skybot_known_match": "none within 1.5 arcsec",
     "known_objects_linked_in_same_groups": [],
-    "mpc_check": "pending (SkyBoT covers MPC orbits; run MPChecker before reporting)",
+    "mpc_check": {
+      "service": "JPL sb_ident two-pass; observer = Roman geocentric ICRF state",
+      "mjd_ref": 61338.193455775465,
+      "fov_halfwidth_deg": 0.125,
+      "objects_in_fov": 2,
+      "nearest": "198073 (2004 RM345)",
+      "nearest_sep_arcsec": 396.18,
+      "identified_as": "",
+      "rule": "same object if sep <= 60\" and rate difference <= max(1\"/h, 10%)",
+      "error": ""
+    },
     "human_review": "pending"
   }
 }

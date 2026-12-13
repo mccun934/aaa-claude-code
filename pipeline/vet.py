@@ -274,6 +274,17 @@ def main():
     best = (cand[cand.tier == "A"].sort_values(["n_points", "fit_rms_arcsec"], ascending=[False, True])
             .groupby("program").head(a.cutouts).id)  # N per program
 
+    mpc = {}
+    mf = REPO / "candidates" / "mpccheck.parquet"
+    if mf.exists():  # independent JPL sb_ident check from Roman's position (pipeline/mpccheck.py)
+        for m in pd.read_parquet(mf).itertuples():
+            mpc[m.id] = dict(service=m.service, mjd_ref=m.mjd_ref, fov_halfwidth_deg=round(m.fov_hw_deg, 3),
+                             objects_in_fov=int(m.n_objects), nearest=m.nearest,
+                             nearest_sep_arcsec=None if pd.isna(m.nearest_sep_arcsec) else round(m.nearest_sep_arcsec, 2),
+                             identified_as=getattr(m, "identified_as", ""),
+                             rule="same object if sep <= 60\" and rate difference <= max(1\"/h, 10%)",
+                             error=m.error)
+
     client = s3()
     for r in cand.itertuples():
         outdir = REPO / "candidates" / r.id
@@ -299,7 +310,7 @@ def main():
                 motion_envelope=env.get(r.program),
                 skybot_known_match="none within 1.5 arcsec" if bool(g.get("skybot_ok", True)) else "SKYBOT QUERY FAILED",
                 known_objects_linked_in_same_groups=r.x_known,
-                mpc_check="pending (SkyBoT covers MPC orbits; run MPChecker before reporting)",
+                mpc_check=mpc.get(r.id, "pending: run pipeline/mpccheck.py"),
                 human_review="pending",
             ),
         )
