@@ -374,6 +374,58 @@
       "rule": "same object if sep <= 60\" and rate difference <= max(1\"/h, 10%)",
       "error": ""
     },
-    "human_review": "pending"
-  }
+    "human_review": "pending",
+    "review_note": "Claude visual review 2026-12-17: plausible. Faint (SNR 6-11); marginal in F062/F106 frames. Human review pending."
+  },
+  "cutout_dq": [
+    {
+      "cal_key": "roman/public/1020/L2/r0102003006001001001_0001_wfi03_f213_cal.asdf",
+      "dq_or_5x5": 0
+    },
+    {
+      "cal_key": "roman/public/1020/L2/r0102003006001001001_0003_wfi03_f213_cal.asdf",
+      "dq_or_5x5": 0
+    },
+    {
+      "cal_key": "roman/public/1020/L2/r0102003006001002001_0001_wfi03_f062_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1020/L2/r0102003006001003001_0002_wfi03_f106_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1020/L2/r0102003006001003001_0004_wfi03_f106_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1020/L2/r0102003006001004001_0002_wfi03_f129_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1020/L2/r0102003006001004001_0004_wfi03_f129_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1020/L2/r0102003006001005001_0003_wfi03_f158_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1020/L2/r0102003006001006001_0001_wfi03_f184_cal.asdf",
+      "dq_or_5x5": 4100
+    },
+    {
+      "cal_key": "roman/public/1020/L2/r0102003006001006001_0004_wfi03_f184_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1020/L2/r0102003006001007001_0002_wfi03_f087_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1020/L2/r0102003006001007001_0004_wfi03_f087_cal.asdf",
+      "dq_or_5x5": 4
+    }
+  ],
+  "visual_grade": "plausible"
 }

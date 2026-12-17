@@ -1481,6 +1481,58 @@
       "rule": "same object if sep <= 60\" and rate difference <= max(1\"/h, 10%)",
       "error": ""
     },
-    "human_review": "pending"
-  }
+    "human_review": "pending",
+    "review_note": "Claude visual review 2026-12-17: marginal. Nothing visible in a few frames; busy field. Could be chance alignment. Human review pending."
+  },
+  "cutout_dq": [
+    {
+      "cal_key": "roman/public/1083/L2/r0108301001001001001_0002_wfi12_f146_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301001001001001_0013_wfi12_f146_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301001001001001_0023_wfi12_f146_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301002001001001_0011_wfi12_f106_cal.asdf",
+      "dq_or_5x5": 32773
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301002001001001_0024_wfi12_f106_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301002001001001_0032_wfi12_f106_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301002001001001_0045_wfi12_f106_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301003001001001_0007_wfi12_f158_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301003001001001_0019_wfi12_f158_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301003001001001_0029_wfi12_f158_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301003001001001_0040_wfi12_f158_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301003001001001_0048_wfi12_f158_cal.asdf",
+      "dq_or_5x5": 4
+    }
+  ],
+  "visual_grade": "marginal"
 }

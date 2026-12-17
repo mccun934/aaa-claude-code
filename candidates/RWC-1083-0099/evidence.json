@@ -1136,6 +1136,58 @@
       "rule": "same object if sep <= 60\" and rate difference <= max(1\"/h, 10%)",
       "error": ""
     },
-    "human_review": "pending"
-  }
+    "human_review": "pending",
+    "review_note": "Claude visual review 2026-12-17: plausible. Faint (SNR 6-11, ~26 AB) but a compact source is present in all 12 sampled epochs. Human review pending."
+  },
+  "cutout_dq": [
+    {
+      "cal_key": "roman/public/1083/L2/r0108301001001001001_0001_wfi08_f146_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301001001001001_0008_wfi08_f146_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301001001001001_0015_wfi08_f146_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301001001001001_0022_wfi08_f146_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301002001001001_0006_wfi08_f106_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301002001001001_0013_wfi08_f106_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301002001001001_0023_wfi08_f106_cal.asdf",
+      "dq_or_5x5": 0
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301002001001001_0040_wfi08_f106_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301003001001001_0013_wfi08_f158_cal.asdf",
+      "dq_or_5x5": 32769
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301003001001001_0024_wfi08_f158_cal.asdf",
+      "dq_or_5x5": 4
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301003001001001_0040_wfi08_f158_cal.asdf",
+      "dq_or_5x5": 32773
+    },
+    {
+      "cal_key": "roman/public/1083/L2/r0108301003001001001_0048_wfi08_f158_cal.asdf",
+      "dq_or_5x5": 4
+    }
+  ],
+  "visual_grade": "plausible"
 }

@@ -152,6 +152,42 @@
       "rule": "same object if sep <= 60\" and rate difference <= max(1\"/h, 10%)",
       "error": ""
     },
-    "human_review": "pending"
-  }
+    "human_review": "pending",
+    "review_note": "Claude visual review 2026-12-17: strong. Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen. Human review pending."
+  },
+  "cutout_dq": [
+    {
+      "cal_key": "roman/public/1049/L2/r0104903003001001002_0001_wfi01_f062_cal.asdf",
+      "dq_or_5x5": 0
+    },
+    {
+      "cal_key": "roman/public/1049/L2/r0104903003001001002_0002_wfi01_f062_cal.asdf",
+      "dq_or_5x5": 2048
+    },
+    {
+      "cal_key": "roman/public/1049/L2/r0104903003001001002_0003_wfi01_f062_cal.asdf",
+      "dq_or_5x5": 0
+    },
+    {
+      "cal_key": "roman/public/1049/L2/r0104903003001001002_0004_wfi01_f062_cal.asdf",
+      "dq_or_5x5": 0
+    },
+    {
+      "cal_key": "roman/public/1049/L2/r0104903003001002001_0001_wfi01_f158_cal.asdf",
+      "dq_or_5x5": 0
+    },
+    {
+      "cal_key": "roman/public/1049/L2/r0104903003001002001_0002_wfi01_f158_cal.asdf",
+      "dq_or_5x5": 0
+    },
+    {
+      "cal_key": "roman/public/1049/L2/r0104903003001002001_0003_wfi01_f158_cal.asdf",
+      "dq_or_5x5": 0
+    },
+    {
+      "cal_key": "roman/public/1049/L2/r0104903003001002001_0004_wfi01_f158_cal.asdf",
+      "dq_or_5x5": 0
+    }
+  ],
+  "visual_grade": "strong"
 }

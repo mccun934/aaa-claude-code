@@ -5,7 +5,7 @@ Searching the public Nancy Grace Roman Space Telescope data
 sources, and other things worth a human look. Built to be driven by Claude Code;
 the rules it works by are in [`CLAUDE.md`](CLAUDE.md).
 
-Runs: [pilot](reports/2026-12-10.md) · [near-ecliptic movers scan](reports/2026-12-10-movers-scan.md) · [known-object check, trail vetting, orbit tests](reports/2026-12-13.md).
+Runs: [pilot](reports/2026-12-10.md) · [near-ecliptic movers scan](reports/2026-12-10-movers-scan.md) · [known-object check, trail vetting, orbit tests](reports/2026-12-13.md) · [top-30 visual review](reports/review-2026-12-17.md).
 
 ## Setup
 

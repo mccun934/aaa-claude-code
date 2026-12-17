@@ -416,7 +416,8 @@
       "rule": "same object if sep <= 60\" and rate difference <= max(1\"/h, 10%)",
       "error": ""
     },
-    "human_review": "pending"
+    "human_review": "pending",
+    "review_note": "Claude visual review 2026-12-17: strong. Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen. Human review pending."
   },
   "cutout_dq": [
     {
@@ -467,5 +468,6 @@
       "cal_key": "roman/public/1020/L2/r0102003006001007001_0004_wfi14_f087_cal.asdf",
       "dq_or_5x5": 4
     }
-  ]
+  ],
+  "visual_grade": "strong"
 }

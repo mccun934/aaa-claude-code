@@ -181,12 +181,19 @@ def cutouts(cid, pts, outdir, client):
     for a in ax[len(pts):]:
         a.axis("off")
     info = []
-    for a, (_, r) in zip(ax, pts.iterrows()):
-        cal_key = r.cat_key.replace("/L4/", "/L2/").replace("_cat.parquet", "_cal.asdf")
+    (SCRATCH / "cal").mkdir(parents=True, exist_ok=True)
+
+    def fetch(cat_key):  # download all epochs in parallel (~207 MB each)
+        cal_key = cat_key.replace("/L4/", "/L2/").replace("_cat.parquet", "_cal.asdf")
         local = SCRATCH / "cal" / cal_key.split("/")[-1]
-        local.parent.mkdir(parents=True, exist_ok=True)
         if not local.exists():
             client.download_file(BUCKET, cal_key, str(local))
+        return cal_key, local
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(4) as ex:
+        files = list(ex.map(fetch, pts.cat_key))
+    for a, (_, r), (cal_key, local) in zip(ax, pts.iterrows(), files):
         m = rdm.open(str(local))
         d, dq = np.asarray(m.data), np.asarray(m.dq)
         xi, yi = int(round(r.x)), int(round(r.y))
@@ -217,6 +224,7 @@ def main():
     ap.add_argument("--programs", nargs="*", help="limit to these programs")
     ap.add_argument("--cutouts", type=int, default=5, help="make cutouts for the N best tier-A objects per program (0 = none)")
     ap.add_argument("--keep-images", action="store_true")
+    ap.add_argument("--cutout-ids", nargs="*", help="make cutouts for exactly these IDs (overrides --cutouts)")
     a = ap.parse_args()
     scan_dir = Path(a.scan_dir)
 
@@ -273,6 +281,8 @@ def main():
                       ("rejected" if sp else "new") for i, sp in zip(cand.id, cand.same_pixel)]
     best = (cand[cand.tier == "A"].sort_values(["n_points", "fit_rms_arcsec"], ascending=[False, True])
             .groupby("program").head(a.cutouts).id)  # N per program
+    if a.cutout_ids:
+        best = pd.Series(a.cutout_ids)
 
     mpc = {}
     mf = REPO / "candidates" / "mpccheck.parquet"
@@ -320,9 +330,12 @@ def main():
             if prev:
                 ev["cutout_dq"] = prev
         if old_ev.exists():  # keep human/visual review notes across re-vets
-            note = json.loads(old_ev.read_text()).get("checklist", {}).get("review_note")
+            old = json.loads(old_ev.read_text())
+            note = old.get("checklist", {}).get("review_note")
             if note:
                 ev["checklist"]["review_note"] = note
+            if old.get("visual_grade"):
+                ev["visual_grade"] = old["visual_grade"]
         if r.id in set(best) and "cutout_dq" not in ev:
             ev["cutout_dq"] = cutouts(r.id, p, outdir, client)
             if not a.keep_images:  # ~207 MB each: free disk after every object
