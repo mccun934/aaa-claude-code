@@ -1,0 +1,182 @@
+[
+ {
+  "id": "RWC-1083-0019",
+  "grade": "clear",
+  "plain": "A clear dot in every frame.",
+  "tech": "Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen."
+ },
+ {
+  "id": "RWC-1083-0023",
+  "grade": "clear",
+  "plain": "A clear dot in every frame.",
+  "tech": "Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen."
+ },
+ {
+  "id": "RWC-1083-0055",
+  "grade": "clear",
+  "plain": "A clear dot in every frame.",
+  "tech": "Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen."
+ },
+ {
+  "id": "RWC-1083-0129",
+  "grade": "clear",
+  "plain": "A clear dot in every frame.",
+  "tech": "Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen."
+ },
+ {
+  "id": "RWC-1020-0014",
+  "grade": "clear",
+  "plain": "A clear dot in every frame.",
+  "tech": "Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen."
+ },
+ {
+  "id": "RWC-1020-0057",
+  "grade": "clear",
+  "plain": "A clear dot in every frame.",
+  "tech": "Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen."
+ },
+ {
+  "id": "RWC-1020-0058",
+  "grade": "clear",
+  "plain": "A clear dot in every frame.",
+  "tech": "Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen."
+ },
+ {
+  "id": "RWC-1020-0101",
+  "grade": "clear",
+  "plain": "A clear dot in every frame. The glow from a bright star nearby does not touch it.",
+  "tech": "Clear source in all epochs; a bright star halo lies nearby but does not overlap the track."
+ },
+ {
+  "id": "RWC-1020-0341",
+  "grade": "clear",
+  "plain": "A clear dot in every frame.",
+  "tech": "Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen."
+ },
+ {
+  "id": "RWC-1020-0346",
+  "grade": "clear",
+  "plain": "A clear dot in every frame.",
+  "tech": "Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen."
+ },
+ {
+  "id": "RWC-1020-0422",
+  "grade": "clear",
+  "plain": "A clear dot in every frame.",
+  "tech": "Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen."
+ },
+ {
+  "id": "RWC-1020-0443",
+  "grade": "clear",
+  "plain": "A clear dot in every frame.",
+  "tech": "Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen."
+ },
+ {
+  "id": "RWC-1049-0005",
+  "grade": "clear",
+  "plain": "A clear dot in every frame.",
+  "tech": "Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen."
+ },
+ {
+  "id": "RWC-1049-0008",
+  "grade": "clear",
+  "plain": "A clear dot in every frame.",
+  "tech": "Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen."
+ },
+ {
+  "id": "RWC-1049-0026",
+  "grade": "clear",
+  "plain": "A clear dot, slightly smeared because it is the fastest of the 30. A known asteroid is in the same photos, but we checked and it is a separate object.",
+  "tech": "Visibly trailed at 29\"/h, consistent with motion. Independent of RWC-1049-0027 (2022 SZ160): both are detected in the same exposures, 133-144\" apart, with no shared detections."
+ },
+ {
+  "id": "RWC-1049-0036",
+  "grade": "clear",
+  "plain": "A clear dot in every frame.",
+  "tech": "Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen."
+ },
+ {
+  "id": "RWC-1049-0045",
+  "grade": "clear",
+  "plain": "The brightest of the 30, and clear in every frame. Something this bright is more likely to be listed already, so look it up again first.",
+  "tech": "Bright (~23.5 AB, SNR ~20) for an unidentified object; clean in all epochs. Worth a second JPL/MPC check."
+ },
+ {
+  "id": "RWC-1049-0067",
+  "grade": "clear",
+  "plain": "A clear dot in every frame.",
+  "tech": "Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen."
+ },
+ {
+  "id": "RWC-1049-0069",
+  "grade": "clear",
+  "plain": "A clear dot in every frame.",
+  "tech": "Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen."
+ },
+ {
+  "id": "RWC-1049-0070",
+  "grade": "clear",
+  "plain": "A clear dot in every frame.",
+  "tech": "Compact source at the predicted position in all sampled epochs; no DQ/edge/spike issue seen."
+ },
+ {
+  "id": "RWC-1083-0002",
+  "grade": "faint",
+  "plain": "A faint dot, visible in about 10 of the 12 frames.",
+  "tech": "Faint; visible in ~10 of 12 sampled epochs."
+ },
+ {
+  "id": "RWC-1083-0099",
+  "grade": "faint",
+  "plain": "A faint dot, but present in all 12 frames.",
+  "tech": "Faint (SNR 6-11, ~26 AB) but a compact source is present in all 12 sampled epochs."
+ },
+ {
+  "id": "RWC-1083-0146",
+  "grade": "faint",
+  "plain": "A faint dot that shows up in most or all frames.",
+  "tech": "Faint compact source in most epochs."
+ },
+ {
+  "id": "RWC-1083-0171",
+  "grade": "faint",
+  "plain": "A faint dot that shows up in most or all frames.",
+  "tech": "Compact source in most epochs; faintest frames SNR 6-7."
+ },
+ {
+  "id": "RWC-1083-0189",
+  "grade": "faint",
+  "plain": "A faint dot, but present in all 12 frames.",
+  "tech": "Faint (SNR 7-13) but a compact source is present in all 12 sampled epochs."
+ },
+ {
+  "id": "RWC-1020-0062",
+  "grade": "faint",
+  "plain": "A faint dot that is hard to see in some frames.",
+  "tech": "Faint (SNR 6-11); marginal in F062/F106 frames."
+ },
+ {
+  "id": "RWC-1020-0395",
+  "grade": "faint",
+  "plain": "A faint dot. You can see a galaxy slide past behind it, which shows the dot is moving.",
+  "tech": "Faint; background galaxy shifts relative to the circle, showing the track moves across the sky."
+ },
+ {
+  "id": "RWC-1083-0076",
+  "grade": "doubtful",
+  "plain": "The dot is missing in some frames. It could be random specks that happen to line up.",
+  "tech": "Weak in several frames; chance alignment not excluded."
+ },
+ {
+  "id": "RWC-1083-0140",
+  "grade": "doubtful",
+  "plain": "The dot is missing in some frames. It could be random specks that happen to line up.",
+  "tech": "Nothing visible in a few frames; busy field. Could be chance alignment."
+ },
+ {
+  "id": "RWC-1083-0170",
+  "grade": "doubtful",
+  "plain": "The dot is missing in some frames. It could be random specks that happen to line up.",
+  "tech": "Nothing visible in a few frames; busy field. Could be chance alignment."
+ }
+]

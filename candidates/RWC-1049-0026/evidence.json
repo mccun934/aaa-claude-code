@@ -180,7 +180,7 @@
       "error": ""
     },
     "human_review": "pending",
-    "review_note": "Claude visual review 2026-12-17: strong. Visibly trailed at 29\"/h, consistent with motion; clean in all epochs. Human review pending."
+    "review_note": "Claude visual review 2026-12-17: strong. Visibly trailed at 29\"/h, consistent with motion. Independent of RWC-1049-0027 (2022 SZ160): both are detected in the same exposures, 133-144\" apart, with no shared detections. Human review pending."
   },
   "cutout_dq": [
     {

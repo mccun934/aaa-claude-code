@@ -1,0 +1,397 @@
+<h1 id="run-report-2026-12-10-near-ecliptic-movers-scan">Run report: 2026-12-10, near-ecliptic movers scan</h1>
+<p><strong>Goal:</strong> run the moving-object search from the pilot over every repeat-visit program near the ecliptic, on all 18 detectors, and measure how many of the resulting tracks are real.</p>
+<p><strong>Bottom line:</strong> 15,156 exposures from 5 programs produced <strong>1,691 candidate moving objects</strong> with no SkyBoT match. <strong>283 of them are tier A</strong>: they pass the cuts that keep 95% of known asteroids. The time-shuffled null test predicts about 57 false tracks among the ~710 tier-A tracks behind them (8%). Most of that false-alarm budget is in program 1083.</p>
+<blockquote>
+<p><strong>Update 2026-12-13:</strong> after a trail-consistency cut, tier A is 216 objects, and the JPL known-object check has been run. See <a href="2026-12-13.md">2026-12-13</a>.</p>
+</blockquote>
+<p>Visual review of 15 cutout sets:</p>
+<ul>
+<li>9 look like real compact sources moving across the sky.</li>
+<li>1 is plausible but marginal.</li>
+<li>2 are artefacts (now <code>rejected</code>).</li>
+<li>3 look clean one by one, but belong to a cluster of 4 tier-A objects from a single visit that is more likely a systematic (flagged).</li>
+</ul>
+<p>Nothing here is confirmed. Every object still needs an MPC check and human review.</p>
+<h2 id="1-data-processed">1. Data processed</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Program</th>
+<th>Field</th>
+<th>Exposures</th>
+<th>Groups¹</th>
+<th>Median neighbour distance (px)</th>
+<th>Known asteroids on field²</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1020</td>
+<td>CAR-168 Backgrounds</td>
+<td>6,552</td>
+<td>576</td>
+<td>3.1</td>
+<td>1,664</td>
+</tr>
+<tr class="even">
+<td>1049</td>
+<td>COSMOS (RAPID CAR-198)</td>
+<td>864</td>
+<td>108</td>
+<td>3.6</td>
+<td>325</td>
+</tr>
+<tr class="odd">
+<td>1053</td>
+<td>High-extinction guiding field</td>
+<td>1,044</td>
+<td>126</td>
+<td><strong>0.8</strong></td>
+<td>41</td>
+</tr>
+<tr class="even">
+<td>1083</td>
+<td>CAR-916.5</td>
+<td>3,888</td>
+<td>396</td>
+<td>2.5</td>
+<td>366</td>
+</tr>
+<tr class="odd">
+<td>1093</td>
+<td>Bright spectrophotometric standards</td>
+<td>2,808</td>
+<td>144</td>
+<td>4.2</td>
+<td>78</td>
+</tr>
+<tr class="even">
+<td>1086</td>
+<td>HLWAS tiling checkout</td>
+<td>1,728</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>1052</td>
+<td>Bright standards (defocus)</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>¹ A group is ≥ 4 exposures of the same detector and pointing within 2 h, split at 20 exposures (<code>pipeline/scan.py</code>). ² Summed over groups, so an asteroid seen in several groups counts more than once.</p>
+<ul>
+<li><strong>Inputs:</strong> official L4 catalogs only (~6 MB each, streamed and deleted). Pixels were downloaded only for cutouts, 12 epochs per object.</li>
+<li><strong>1086</strong> is a tiling in which no field is revisited, so there is nothing to link.</li>
+<li><strong>1052</strong> has no L4 catalogs.</li>
+<li><strong>Run time:</strong> scan 75 min (4 CPU) plus 1049 earlier; 0 group errors.</li>
+<li><strong>SkyBoT:</strong> 2 of 1,350 queries failed (both in 1020) and are flagged in the evidence.</li>
+</ul>
+<h2 id="2-calibration">2. Calibration</h2>
+<h3 id="known-asteroid-recovery">Known-asteroid recovery</h3>
+<p>SkyBoT positions are corrected for Roman's parallax.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Program</th>
+<th>Predicted points</th>
+<th>Recovered</th>
+<th>Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1049</td>
+<td>1,118</td>
+<td>947</td>
+<td>85%</td>
+</tr>
+<tr class="even">
+<td>1083</td>
+<td>5,661</td>
+<td>4,058</td>
+<td>72%</td>
+</tr>
+<tr class="odd">
+<td>1053</td>
+<td>348</td>
+<td>194</td>
+<td>56%</td>
+</tr>
+<tr class="even">
+<td>1093</td>
+<td>1,490</td>
+<td>713</td>
+<td>48%</td>
+</tr>
+<tr class="odd">
+<td>1020</td>
+<td>7,994</td>
+<td>2,363</td>
+<td>30%</td>
+</tr>
+</tbody>
+</table>
+<p>"Predicted" includes objects below our detection limit, so the low 1020 rate mostly reflects faint predictions, not missed detections.</p>
+<h3 id="false-alarms">False alarms</h3>
+<p>Each group was re-linked 5 times with exposure times shuffled. That was done for every 4th group, and for every group in 1049. Counts are ≥ 4-point unknown tracks, scaled to the full scan (<code>pipeline/nullrate.py</code>).</p>
+<table>
+<thead>
+<tr class="header">
+<th>Program</th>
+<th>Real ≥4-pt</th>
+<th>Null ≥4-pt</th>
+<th>Real, rms ≤ 0.08″</th>
+<th>Null, rms ≤ 0.08″</th>
+<th><strong>Real tier A</strong></th>
+<th><strong>Null tier A</strong></th>
+<th>Tier-A purity</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1049³</td>
+<td>83</td>
+<td>19.0</td>
+<td>71</td>
+<td>4.2</td>
+<td>67</td>
+<td>1.6</td>
+<td>0.98</td>
+</tr>
+<tr class="even">
+<td>1020</td>
+<td>573</td>
+<td>138</td>
+<td>341</td>
+<td>46</td>
+<td>228</td>
+<td>8.0</td>
+<td>0.96</td>
+</tr>
+<tr class="odd">
+<td>1083</td>
+<td>901</td>
+<td>182</td>
+<td>447</td>
+<td>82</td>
+<td>396</td>
+<td>38.4</td>
+<td>0.90</td>
+</tr>
+<tr class="even">
+<td>1053</td>
+<td>658</td>
+<td>447</td>
+<td>78</td>
+<td>56</td>
+<td>7</td>
+<td>1.6</td>
+<td>0.78</td>
+</tr>
+<tr class="odd">
+<td>1093</td>
+<td>291</td>
+<td>129</td>
+<td>36</td>
+<td>21</td>
+<td>12</td>
+<td>7.2</td>
+<td><strong>0.40</strong></td>
+</tr>
+</tbody>
+</table>
+<p>³ Full null test on all 108 groups (<code>candidates/scan_1049_fullnull</code>).</p>
+<ul>
+<li><strong>Units:</strong> these counts are tracks. One object seen in several groups gives several tracks, so the object counts below are smaller.</li>
+<li><strong>Tier A</strong> means all of:
+<ul>
+<li>≥ 4 points;</li>
+<li>magnitudes consistent within each filter (std ≤ 0.3);</li>
+<li>line-fit rms ≤ 0.08″;</li>
+<li>motion inside the program's known-asteroid envelope (central 95% of known position angles + 10°, rates 0.7–1.3× the 2.5–97.5% range);</li>
+<li>not on a fixed detector pixel.</li>
+</ul></li>
+<li><strong>1053</strong> is too crowded (median neighbour 0.8 px) for catalog-based search, as in the Bulge. Its 651 tier-B objects are almost all chance alignments.</li>
+<li><strong>1093</strong> tier A is not trustworthy (purity 0.40). See section 4.</li>
+</ul>
+<h2 id="3-candidates">3. Candidates</h2>
+<p><code>candidates/candidates.parquet</code>; one <code>candidates/RWC-*/evidence.json</code> per object.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Program</th>
+<th>Tier A</th>
+<th>Tier B</th>
+<th>Rejected (same pixel, or visual)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1020</td>
+<td>150</td>
+<td>302</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>1049</td>
+<td>59</td>
+<td>13</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>1083</td>
+<td>61</td>
+<td>161</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>1053</td>
+<td>5</td>
+<td>633</td>
+<td>20</td>
+</tr>
+<tr class="odd">
+<td>1093</td>
+<td>6</td>
+<td>205</td>
+<td>72</td>
+</tr>
+<tr class="even">
+<td><strong>Total</strong></td>
+<td><strong>281</strong></td>
+<td><strong>1,314</strong></td>
+<td><strong>96</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The 283 tier-A objects quoted above include the 2 that visual review rejected.</p>
+<p>1083 stands out: the same faint objects are re-detected over about 14 h. For example:</p>
+<ul>
+<li>RWC-1083-0002: 96 detections in 3 filters over 13.8 h. A single quadratic path fits all of them with 0.04″ rms.</li>
+<li>RWC-1083-0055: 100 detections.</li>
+<li>RWC-1083-0023: 104 detections.</li>
+</ul>
+<p>Long arcs like these are the strongest candidates in the set. Arcs of 14 h may be enough for a preliminary orbit.</p>
+<blockquote>
+<p><strong>Update 2026-12-13:</strong> they are not. Tested on known asteroids, single-night arcs give biased distances, and tier A now also requires trail-consistent FWHM (216 objects). See <a href="2026-12-13.md">2026-12-13</a>.</p>
+</blockquote>
+<h2 id="4-visual-review-of-the-cutouts">4. Visual review of the cutouts</h2>
+<p>Each cutout set shows 12 epochs, 64×64 px, centred on the predicted position.</p>
+<table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Rate (″/h), PA</th>
+<th>Points</th>
+<th>Mag (AB)</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>RWC-1049-0070, -0067, -0008</td>
+<td>13–15, 123–143</td>
+<td>8</td>
+<td>23.8–24.8</td>
+<td>Compact source in every epoch, 2 filters</td>
+</tr>
+<tr class="even">
+<td>RWC-1020-0224</td>
+<td>8.5, 3</td>
+<td>28</td>
+<td>25.3</td>
+<td>Faint compact source in all 12 epochs, 7 filters. Tier B: PA is outside the envelope</td>
+</tr>
+<tr class="odd">
+<td>RWC-1020-0346</td>
+<td>3.4, 75</td>
+<td>27</td>
+<td>24.9</td>
+<td>Clean source, 7 filters</td>
+</tr>
+<tr class="even">
+<td>RWC-1020-0441</td>
+<td>5.8, 356</td>
+<td>26</td>
+<td>24.3</td>
+<td>Clean source; background stars drift past it. Tier B (PA)</td>
+</tr>
+<tr class="odd">
+<td>RWC-1083-0023, -0055</td>
+<td>4–10, 90–128</td>
+<td>100–104</td>
+<td>25.3–25.7</td>
+<td>Clean faint source over 14 h</td>
+</tr>
+<tr class="even">
+<td>RWC-1083-0076</td>
+<td>5.9, 74</td>
+<td>99</td>
+<td>25.8</td>
+<td>Plausible but marginal: barely visible in a few epochs (SNR 6–8); field has nebulosity streaks</td>
+</tr>
+<tr class="odd">
+<td>RWC-1053-0070</td>
+<td>28, 97</td>
+<td>5</td>
+<td>24.3</td>
+<td>Plausible</td>
+</tr>
+<tr class="even">
+<td>RWC-1053-0065</td>
+<td>58, 89</td>
+<td>4</td>
+<td>22.3</td>
+<td><strong>Rejected:</strong> on diffraction spikes and nebulosity</td>
+</tr>
+<tr class="odd">
+<td>RWC-1053-0504</td>
+<td>30, 119</td>
+<td>4</td>
+<td>22.4</td>
+<td><strong>Rejected:</strong> bright-star halo and spike</td>
+</tr>
+<tr class="even">
+<td>RWC-1093-0128, -0135, -0218, -0245</td>
+<td>17–36, 103–123</td>
+<td>13–28</td>
+<td>22.6–22.7</td>
+<td><strong>Suspected systematic</strong> (below)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The 1093 cluster.</strong> All four objects:</p>
+<ul>
+<li>are in the same visit (<code>0109301001001006001</code>), at the same time, on four different detectors;</li>
+<li>have the same magnitude (22.65 ± 0.03);</li>
+<li>are unusually sharp (FWHM 0.22″ vs 0.30″ for the other candidates);</li>
+<li>move in similar directions.</li>
+</ul>
+<p>Four uncatalogued asteroids this bright at once is implausible. Something in this visit, such as a WCS or drift problem, or a ghost, is the more likely cause. They stay <code>new</code> with a review note until that is checked.</p>
+<h2 id="5-caveats-and-open-questions">5. Caveats and open questions</h2>
+<ol type="1">
+<li><strong>MPC check pending.</strong> SkyBoT covers the MPC orbit catalogue, but it may lack objects catalogued very recently. Run MPChecker (or <code>mpc_checker</code> via the MPC API) on the tier-A list before calling anything unknown.</li>
+<li><strong>Same object, different IDs.</strong> Objects are merged only within 6 h. The same asteroid seen on different days, or on two detectors, still gets two IDs. Orbit-based linking is next.</li>
+<li><strong>Retrograde and stationary-point motion.</strong> The motion envelope is built from known asteroids, so unusual movers (possible TNOs, NEOs) land in tier B. RWC-1020-0224 and RWC-1020-0441 are examples worth a look.</li>
+<li><strong>The 1093 systematic</strong> needs a WCS check of that visit.</li>
+<li><strong>Crowded fields (1053, Bulge)</strong> need difference imaging.</li>
+</ol>
+<h2 id="6-next-steps">6. Next steps</h2>
+<ol type="1">
+<li><strong>Human review</strong> of the tier-A cutouts. Make cutouts for every tier-A object; about 2.5 GB of downloads each.</li>
+<li><strong>MPC cross-check</strong> of all tier-A objects.</li>
+<li><strong>Fit orbits</strong> (e.g. <code>find_orb</code>) to the long 1083 arcs. Link objects across days and detectors.</li>
+<li><strong>WCS check</strong> of 1093 visit <code>0109301001001006001</code>.</li>
+</ol>
+<h2 id="provenance">Provenance</h2>
+<ul>
+<li>Roman data: MAST/STScI, operated by AURA under NASA contract NAS5-26555.</li>
+<li>Known-object ephemerides: IMCCE SkyBoT.</li>
+<li>Scan outputs: <code>candidates/scan/</code> (groups, tracks ≥ 4 points, known recoveries, null tracks). The full track table (116 MB) is kept local only.</li>
+<li>S3 keys for every detection: <code>evidence.json</code> → <code>points[].cat_key</code>.</li>
+</ul>

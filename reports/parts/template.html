@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roman asteroid search</title>
+<meta name="claude:search" content="Reports from a search for unrecorded asteroids in public Roman space telescope pictures. Click through a plain-language summary, a picture gallery of the 30 best candidates with filters and enlargeable frames, and three full technical reports. White pages with a dark band of telescope frames.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161518);--ink:light-dark(#1b1a1d,#f1eff2);--soft:light-dark(#5b5860,#b3afb8);--plane:light-dark(#efedf0,#232126);--line:light-dark(#d5d1d8,#3d3a42);--red:light-dark(#c8102e,#ff6b7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.w{max-width:1160px;margin:auto;padding-inline:max(16px,4vw)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.06;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+h2{font-size:27px;line-height:1.2;margin:44px 0 12px}h3{font-size:20px;margin:28px 0 8px}
+p,li{max-width:68ch}a{color:var(--red)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+nav{border-bottom:1px solid var(--line);background:var(--bg)}
+nav .w{display:flex;flex-wrap:wrap;gap:0 22px}
+nav a{padding:12px 0;min-height:44px;color:var(--soft);text-decoration:none;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--ink);font-weight:700;border-color:var(--red)}
+.hero{background:#1d1b20;color:#f5f3f6;padding-block:clamp(28px,5vw,60px)}
+.hero p{font-size:19px;color:#d9d5dd;margin:0}
+.hero .frames{margin:30px 0 10px}.hero small{color:#b9b4be;font-size:14px}
+.frames{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.frames button{all:unset;cursor:zoom-in;display:block}.frames button:focus-visible{outline:3px solid var(--red)}
+.pic{display:block;aspect-ratio:1;background-size:600% 200%}
+.frames span+span{display:block;font-size:13px;color:var(--soft);padding-top:3px}.hero .frames span+span{color:#b9b4be}
+.go{display:inline-block;background:var(--red);color:light-dark(#fff,#1b1a1d);font-weight:700;text-decoration:none;padding:12px 20px;border-radius:4px;margin-top:8px}
+.bar{display:grid;grid-template-columns:90px 1fr;gap:14px;align-items:center;margin:12px 0}
+.bar b{font-size:26px;text-align:right}
+.bar i{display:block;height:12px;background:var(--ink);min-width:3px}.bar:last-child i{background:var(--red)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.list a{display:block;padding:16px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}.list b{color:var(--red);text-decoration:underline;font-size:19px}.list span{display:block;color:var(--soft)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
+.pick button{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:4px;background:none;color:inherit;cursor:pointer}
+.pick [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+article{border-top:1px solid var(--line);padding:26px 0 30px}
+article h3{margin:0;font-size:21px}article>p{margin:4px 0 14px}
+.g{font-size:15px;font-weight:700;margin-left:10px;color:var(--soft)}.g.clear{color:var(--red)}
+.facts{display:flex;flex-wrap:wrap;gap:4px 28px;margin:14px 0 6px;font-size:16px}.facts b{font-weight:700}
+summary{cursor:pointer;color:var(--soft);min-height:44px;display:flex;align-items:center;font-size:16px}
+details p{margin:0;font-size:15px}
+.plain{background:var(--plane);padding:20px 24px;margin:24px 0 36px}.plain h2{margin-top:0;font-size:22px}.plain p:last-child{margin-bottom:0}
+.scroll{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;font-size:15px;line-height:1.4}
+th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);min-width:84px}
+code{font-size:.88em;overflow-wrap:anywhere}img{max-width:100%;height:auto}blockquote{margin:16px 0;padding:12px 18px;background:var(--plane)}
+dialog{border:0;padding:0;background:#1d1b20;color:#f5f3f6;width:min(92vw,620px);max-height:94vh}dialog::backdrop{background:#000b}
+dialog .pic{width:min(100%,72vh);margin:auto;image-rendering:pixelated}
+dialog div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px}dialog p{margin:0;flex:1 1 160px;font-size:16px}
+dialog button{font:inherit;min-height:44px;min-width:44px;padding:0 14px;background:#3a3740;color:inherit;border:0;border-radius:4px;cursor:pointer}
+footer{border-top:1px solid var(--line);margin-top:56px;padding-block:20px 40px;color:var(--soft);font-size:14px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.frames{grid-template-columns:repeat(4,minmax(0,1fr))}.bar{grid-template-columns:70px 1fr}}
+@media(max-width:480px){.frames{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body>
+<nav><div class="w"><a href="#summary">Summary</a><a href="#candidates">The 30 pictures</a><a href="#first-test">First test</a><a href="#big-search">Big search</a><a href="#double-check">Double-check</a></div></nav>
+
+<main>
+<section id="v-summary">
+<div class="hero"><div class="w">
+<h1>We found 20 clear moving dots that aren’t on NASA’s asteroid list</h1>
+<p>They came from public pictures taken by NASA’s Roman space telescope. They may be new asteroids, but nobody has confirmed any of them yet.</p>
+<div class="frames" id="heroframes"></div>
+<small id="herocap"></small>
+</div></div>
+<div class="w">
+<h2>What you need to do</h2>
+<p>Look at the pictures and decide which dots you believe. In each one, ask: is there a real dot inside the red circle every time?</p>
+<a class="go" href="#candidates">Look at the 30 pictures</a>
+
+<h2>From 1,691 possibilities to 20 clear dots</h2>
+<div id="bars"></div>
+
+<div class="cols"><div>
+<h2>How the search works</h2>
+<p>Stars stay put, while asteroids drift. We compare pictures of the same patch of sky taken minutes or hours apart and look for a dot that moves in a steady line.</p>
+<p>Then we remove likely camera glitches and random specks, and check what is left against NASA’s list of known asteroids. Five of our finds turned out to be on that list already, which is a good sign that the method finds real asteroids.</p>
+</div><div>
+<h2>What we can’t say yet</h2>
+<ul><li><b>They may not be new.</b> NASA’s list could be missing recent finds.</li>
+<li><b>Some may not be real.</b> Our tests suggest a small share of the 211 are false alarms.</li>
+<li><b>We don’t know their paths or distances.</b> We saw each one for under 14 hours, and some for only 13 minutes. Working that out takes sightings on other nights.</li></ul>
+</div></div>
+
+<h2>The full reports</h2>
+<div class="list">
+<a href="#first-test"><b>First test</b><span>10 December. We checked that the method works by finding an asteroid already known to be there.</span></a>
+<a href="#big-search"><b>Big search</b><span>10 December. We ran it on 15,156 pictures and got 1,691 possible moving objects.</span></a>
+<a href="#double-check"><b>Double-check</b><span>13 December. We compared the best ones with NASA’s list and removed more false alarms.</span></a>
+</div>
+</div></section>
+
+<section id="v-candidates" hidden><div class="w">
+<h1 style="margin-top:36px">The 30 pictures</h1>
+<p>Each row shows one object at different times. The red circle follows the object, so the dot stays in the middle while the stars around it change. Very sharp white squares and crosses are camera specks, so ignore them. Click any frame to enlarge it.</p>
+<div class="pick" id="pick" role="group" aria-label="Filter by how it looks"></div>
+<div id="cards"></div>
+<h2>Notes for a specialist</h2>
+<ul>
+<li>These are the top 12 tier-A objects in program 1083, 10 in 1020 and 8 in 1049, ranked by number of detections, then fit rms. Programs 1093 (suspected systematic) and 1053 (null-test purity 0.78) were left out.</li>
+<li>All 30 passed the tier-A cuts: at least 4 detections, magnitude scatter within a filter ≤ 0.3, fit rms ≤ 0.08″, motion inside the known-asteroid envelope, and FWHM ratio ≥ 0.62.</li>
+<li>None matched JPL <code>sb_ident</code> as seen from Roman, using ≤ 60″ and rate difference ≤ max(1″/h, 10%).</li>
+<li>No two of the 30 share a detection. Grades come from viewing cutouts of up to 12 epochs, 7″ wide. No PSF fit was made on them.</li>
+<li>Program 1083 is busy and its exposures are long. Its null-test purity was 0.90 before the trail cut, so its doubtful objects may be chance alignments.</li>
+<li>Before reporting any object, query MPChecker by hand and record the result in its <code>evidence.json</code>. Every status is still <code>new</code>.</li>
+</ul></div></section>
+
+<section id="v-first-test" hidden><div class="w"><h1 style="margin-top:36px">First test</h1>
+<div class="plain"><h2>In plain words</h2><p>Before looking for anything new, we checked that the method could find something already known. It did: without being told where to look, it picked out a faint known asteroid. It found nothing new in the three small areas we tried. It also failed in the most crowded part of the sky, where there are too many stars to pick out one moving dot.</p></div>
+<h2>Technical report, 10 December 2026</h2><!--first-test--></div></section>
+
+<section id="v-big-search" hidden><div class="w"><h1 style="margin-top:36px">Big search</h1>
+<div class="plain"><h2>In plain words</h2><p>We ran the method on 15,156 pictures from five sets that revisit the same patches of sky. It found 1,691 possible moving objects, and 283 passed our strict checks. We also measured how often random specks line up by chance. Two of the five sets had too many false alarms to trust.</p><p>Some numbers here were later reduced. The Double-check report has the current ones.</p></div>
+<h2>Technical report, 10 December 2026</h2><!--big-search--></div></section>
+
+<section id="v-double-check" hidden><div class="w"><h1 style="margin-top:36px">Double-check</h1>
+<div class="plain"><h2>In plain words</h2><p>We compared the best objects with NASA’s list of known asteroids, and five were already on it. We also removed 65 that looked too sharp, because something that is really moving should smear slightly in a photo. That left 211.</p><p>We tried to work out how far away they are and couldn’t. The same method gave wrong answers for asteroids whose distance is known, so we don’t claim any distances.</p></div>
+<h2>Technical report, 13 December 2026</h2><!--double-check--></div></section>
+</main>
+<dialog id="big" aria-label="Enlarged frame"><span class="pic" id="bigpic"></span><div><p id="bigcap"></p><button id="prev" aria-label="Previous frame">←</button><button id="next" aria-label="Next frame">→</button><button id="shut">Close</button></div></dialog>
+<footer><div class="w">Every object here is a candidate, not a confirmed find. Roman data from MAST/STScI (operated by AURA under NASA contract NAS5-26555). Known asteroids from NASA/JPL and IMCCE SkyBoT.</div></footer>
+<script>{
+const D=/*DATA*/[],$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const sheet=document.createElement('style');sheet.textContent=D.map((d,i)=>`.s${i}{background-image:url(${d.img})}`).join('');document.head.append(sheet);
+const pos=k=>`background-position:${k%6*20}% ${k>5?100:0}%`;
+const dur=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`;
+const frame=(i,k)=>`<button data-i="${i}" data-k="${k}" aria-label="Enlarge frame ${k+1} of ${D[i].id}"><span class="pic s${i}" style="${pos(k)}"></span><span>${k?'+'+dur(D[i].t[k]-D[i].t[0]):'Start'}</span></button>`;
+const h=D.findIndex(d=>d.id==='RWC-1083-0129');
+$('heroframes').innerHTML=D[h].t.map((_,k)=>frame(h,k)).join('');
+$('herocap').textContent=`One of the 20 (${D[h].id}), at 12 moments over ${dur(D[h].t.at(-1)-D[h].t[0])}. The red circle follows the dot, so the stars around it change. Click a frame to enlarge it.`;
+$('bars').innerHTML=[[1691,'possible moving objects'],[283,'passed the strict checks'],[211,'left after the sharpness test and NASA’s list'],[30,'picked as the best and looked at closely; most of the other 181 haven’t been yet'],[20,'show a clear dot every time']].map(([n,t])=>`<div class="bar"><b>${n.toLocaleString('en-US')}</b><div>${t}<i style="width:${n/16.91}%"></i></div></div>`).join('');
+const names={clear:'Clear',faint:'Faint',doubtful:'Doubtful'};
+const moon=r=>{const d=1865/r/24;return d<10?d.toFixed(1):Math.round(d)};
+const dim=m=>{const x=10**(.4*(m-6))/1e6;return x<10?x.toFixed(0):Math.round(x/5)*5};
+$('cards').innerHTML=D.map((d,i)=>`<article data-g="${d.grade}"><h3>${d.id}<span class="g ${d.grade}">${names[d.grade]}</span></h3><p>${esc(d.plain)}</p><div class="frames">${d.t.map((_,k)=>frame(i,k)).join('')}</div>
+<div class="facts"><span>Seen <b>${d.n} times</b> over <b>${dur(d.minutes)}</b></span><span>Would take about <b>${moon(d.rate)} days</b> to cross the width of the full Moon</span><span>About <b>${dim(d.mag)} million times</b> fainter than the faintest star you can see by eye</span></div>
+<details><summary>Technical details</summary><p>${d.rate}″/h at PA ${d.pa}°, ${d.mag} mag AB, fit rms ${d.rms}″, FWHM ratio ${d.trail}. Nearest known object: ${esc(d.near)}. ${esc(d.tech)}</p></details></article>`).join('');
+const pick=g=>{for(const b of $('pick').children)b.setAttribute('aria-pressed',b.dataset.g===g);for(const a of $('cards').children)a.hidden=g!=='all'&&a.dataset.g!==g};
+$('pick').innerHTML=['all','clear','faint','doubtful'].map(g=>`<button data-g="${g}">${names[g]||'All'} (${g==='all'?D.length:D.filter(d=>d.grade===g).length})</button>`).join('');
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.g)};pick('all');
+let I=0,K=0;const show=()=>{const n=D[I].t.length;K=(K+n)%n;$('bigpic').className=`pic s${I}`;$('bigpic').style=pos(K);$('bigcap').textContent=`${D[I].id}, frame ${K+1} of ${n}, ${K?'+'+dur(D[I].t[K]-D[I].t[0]):'start'}`};
+document.addEventListener('click',e=>{const b=e.target.closest('.frames button');if(b){I=+b.dataset.i;K=+b.dataset.k;show();$('big').showModal()}});
+$('prev').onclick=()=>{K--;show()};$('next').onclick=()=>{K++;show()};$('shut').onclick=()=>$('big').close();
+$('big').onclick=e=>{if(e.target===$('big'))$('big').close()};
+$('big').onkeydown=e=>{if(e.key==='ArrowLeft'){K--;show()}if(e.key==='ArrowRight'){K++;show()}};
+const views=['summary','candidates','first-test','big-search','double-check'];
+const go=(v,top)=>{if(!views.includes(v))v='summary';for(const x of views)$('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('nav a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(top)scrollTo(0,0)};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();const v=a.getAttribute('href').slice(1);try{history.pushState(null,'','#'+v)}catch{}go(v,true)}});
+addEventListener('hashchange',()=>go(location.hash.slice(1),true));addEventListener('popstate',()=>go(location.hash.slice(1),true));go(location.hash.slice(1));
+}</script></body></html>

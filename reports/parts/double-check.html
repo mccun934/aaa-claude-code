@@ -1,0 +1,295 @@
+<h1 id="run-report-2026-12-13-known-object-check-trail-vetting-orbit-tests">Run report: 2026-12-13, known-object check, trail vetting, orbit tests</h1>
+<p><strong>Goal:</strong> for the tier-A mover candidates from the <a href="2026-12-10-movers-scan.md">2026-12-10 scan</a>:</p>
+<ul>
+<li>check every one against known asteroids with a service independent of SkyBoT;</li>
+<li>try to constrain orbits for the long 1083 arcs.</li>
+</ul>
+<p><strong>Bottom line:</strong></p>
+<ol type="1">
+<li><strong>211 tier-A candidates have no known counterpart</strong> in either SkyBoT or JPL's small-body database (which is synced with the MPC). This is down from 283, after two changes:
+<ul>
+<li><strong>A new trail test removed 65.</strong> A real mover smears into a trail of length rate × exposure time. These detections are too sharp for that, which points to chance alignments of noise or cosmic-ray peaks.</li>
+<li><strong>5 turned out to be known asteroids</strong> whose catalogued orbits are a few arcseconds off. Our first known-object match, which used position only, missed them.</li>
+</ul></li>
+<li><strong>No orbits.</strong> On known asteroids, a single night of data gives badly wrong distances, so we report no orbit or distance for any candidate.</li>
+</ol>
+<p>None of the 211 has been confirmed. Next comes human review.</p>
+<h2 id="1-independent-known-object-check-pipelinempccheckpy">1. Independent known-object check (<code>pipeline/mpccheck.py</code>)</h2>
+<p><strong>Service.</strong> NASA/JPL Small-Body Identification API (<code>sb_ident</code>).</p>
+<ul>
+<li>It accepts the observer's geocentric state vector, so we query it from Roman's actual position (spacecraft ephemeris from the L2 metadata). This avoids applying our own parallax correction.</li>
+<li>JPL's small-body database is synchronized with the MPC, including recently designated objects.</li>
+</ul>
+<p><strong>Positive control.</strong> For 4 known asteroids, JPL's predicted positions as seen from Roman agree with our parallax-corrected SkyBoT predictions:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Object</th>
+<th>V</th>
+<th>JPL vs SkyBoT</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2003 YG160</td>
+<td>21.0</td>
+<td>0.05″</td>
+</tr>
+<tr class="even">
+<td>2014 KX54</td>
+<td>23.2</td>
+<td>0.04″</td>
+</tr>
+<tr class="odd">
+<td>2011 FD157</td>
+<td>21.9</td>
+<td>0.12″</td>
+</tr>
+<tr class="even">
+<td>2000 QN46</td>
+<td>21.6</td>
+<td>0.05″</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Method.</strong></p>
+<ul>
+<li>One two-pass (n-body) query per scan group, at a reference exposure, with a field of view covering the group's candidates. Each query takes 85–140 s.</li>
+<li>Each candidate's position is interpolated to that exposure's time.</li>
+<li>216 tier-A candidates checked; 0 errors.</li>
+</ul>
+<p><strong>Matching rule.</strong> A known object is the same as a candidate only if it is within 60″ <strong>and</strong> its rate agrees within max(1″/h, 10%). Position alone is misleading:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Candidate</th>
+<th>Known object</th>
+<th>Separation</th>
+<th>Rate difference</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>RWC-1049-0052</td>
+<td>(2018 NR44)</td>
+<td>1.9″</td>
+<td>0.41″/h (4%)</td>
+<td>same object</td>
+</tr>
+<tr class="even">
+<td>RWC-1020-0225</td>
+<td>(2021 EA58)</td>
+<td>3.5″</td>
+<td>0.25″/h (8%)</td>
+<td>same object</td>
+</tr>
+<tr class="odd">
+<td>RWC-1049-0072</td>
+<td>(2021 RT29)</td>
+<td>11.6″</td>
+<td>0.47″/h (3%)</td>
+<td>same object</td>
+</tr>
+<tr class="even">
+<td>RWC-1049-0057</td>
+<td>(2016 TS216)</td>
+<td>12.2″</td>
+<td>0.66″/h (4%)</td>
+<td>same object</td>
+</tr>
+<tr class="odd">
+<td>RWC-1049-0027</td>
+<td>(2022 SZ160)</td>
+<td>41.4″</td>
+<td>0.10″/h (0.4%)</td>
+<td>same object</td>
+</tr>
+<tr class="even">
+<td>RWC-1083-0047</td>
+<td>810876 (2021 HX17)</td>
+<td>4.5″</td>
+<td>5.6″/h (136%)</td>
+<td><strong>not</strong> the same: chance neighbour</td>
+</tr>
+<tr class="odd">
+<td>next closest in rate</td>
+<td>—</td>
+<td>—</td>
+<td>≥ 1.8″/h (≥ 28%)</td>
+<td>no match</td>
+</tr>
+</tbody>
+</table>
+<p><strong>About the 5 matches.</strong></p>
+<ul>
+<li>All are unnumbered asteroids with short-arc orbits, so offsets of several arcseconds are expected.</li>
+<li>The scan's SkyBoT match (1.5″, position only) missed them. They are now <code>rejected</code>, with the identification recorded in their <code>evidence.json</code>.</li>
+<li>They are also a useful check on the method: our pipeline independently detected real faint asteroids (V 23.3–24.8) whose orbits are uncertain.</li>
+</ul>
+<p><strong>Everything else.</strong></p>
+<ul>
+<li>For the other 211 candidates, the nearest known object is a median ~140″ away and moves differently.</li>
+<li>For 43 of them, JPL predicts no known object anywhere in the queried field.</li>
+</ul>
+<h2 id="2-trail-consistency-test-new-tier-a-criterion-in-vetpy">2. Trail-consistency test (new tier-A criterion in <code>vet.py</code>)</h2>
+<p><strong>Model.</strong> A moving source smears into a trail of length rate × exposure time. Calibrated on 441 clean known-asteroid tracks, the catalog FWHM follows FWHM ≈ √(PSF² + (0.65 × trail)²). The FWHM ratio below is measured FWHM ÷ this prediction.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Known asteroids, mag</th>
+<th>trail ≤ 0.4″</th>
+<th>0.4–0.8″</th>
+<th>0.8–1.6″</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>22–23</td>
+<td>0.95</td>
+<td>0.97</td>
+<td>0.87</td>
+</tr>
+<tr class="even">
+<td>24–24.5</td>
+<td>1.00</td>
+<td>1.00</td>
+<td>0.90</td>
+</tr>
+<tr class="odd">
+<td>25–26.5</td>
+<td>0.92</td>
+<td>0.92</td>
+<td>0.95</td>
+</tr>
+</tbody>
+</table>
+<p>So even the faintest real movers keep a ratio near 1.</p>
+<p><strong>Many candidates are far too sharp for their motion.</strong> For example:</p>
+<ul>
+<li>RWC-1083-0061 should trail 1.35″, but its FWHM is 0.23″ (ratio 0.25).</li>
+<li>Known asteroids at the same SNR (~7) and trail length measure 0.62–0.78″.</li>
+</ul>
+<p>In the pixels, the known asteroid 2010 AG142 shows a faint elongated smudge, while RWC-1083-0061 shows isolated blips. <strong>Rule:</strong> tier A now requires a ratio ≥ 0.62, the 5th percentile of the known tracks.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Program</th>
+<th>Tier A before</th>
+<th>Removed by trail test</th>
+<th>Known (JPL)</th>
+<th><strong>Tier A now</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1020</td>
+<td>150</td>
+<td>13</td>
+<td>1</td>
+<td><strong>136</strong></td>
+</tr>
+<tr class="even">
+<td>1049</td>
+<td>59</td>
+<td>13</td>
+<td>4</td>
+<td><strong>42</strong></td>
+</tr>
+<tr class="odd">
+<td>1083</td>
+<td>61</td>
+<td>34</td>
+<td>0</td>
+<td><strong>27</strong></td>
+</tr>
+<tr class="even">
+<td>1053</td>
+<td>5</td>
+<td>3</td>
+<td>0</td>
+<td><strong>2</strong></td>
+</tr>
+<tr class="odd">
+<td>1093</td>
+<td>6</td>
+<td>2</td>
+<td>0</td>
+<td><strong>4</strong> (all in the suspect visit)</td>
+</tr>
+<tr class="even">
+<td><strong>Total</strong></td>
+<td>281</td>
+<td>65</td>
+<td>5</td>
+<td><strong>211</strong></td>
+</tr>
+</tbody>
+</table>
+<p>(The 1053 row also loses one candidate that visual review had already rejected.)</p>
+<p><strong>What the cut means.</strong></p>
+<ul>
+<li>1083 has long exposures (294 s), so its expected trails are long and the cut bites hardest there.</li>
+<li>Every candidate we had judged real from its cutouts passes, e.g. RWC-1083-0002 (0.65), -0023 (0.74), -0055 (0.83) and RWC-1049-0070 (0.82).</li>
+<li><strong>The cut does not catch the 1093 cluster.</strong> Its 12.6 s exposures make trails negligible.</li>
+<li>The null-test purities in the earlier report were computed before this cut and cannot be redone: the shuffled tracks keep no per-detection FWHM. They are therefore conservative (lower limits).</li>
+</ul>
+<h2 id="3-orbit-constraints-tested-and-not-possible-from-these-data">3. Orbit constraints: tested, and not possible from these data</h2>
+<p><strong>Method.</strong> <code>pipeline/orbitfit.py</code> does statistical ranging. For each assumed distance it fits the remaining orbit parameters with two-body motion, light-time, and Roman's position at every exposure. The quality of fit versus distance then says which distances, and so which orbit classes, the positions allow.</p>
+<p><strong>Checks that passed.</strong></p>
+<ul>
+<li>On synthetic data the code recovers the input distance.</li>
+<li>It reproduces JPL Horizons positions for real asteroids to the noise level of the data.</li>
+</ul>
+<p><strong>The control that failed.</strong> Four known main-belt asteroids, each tracked 10–14 h on 1083 WFI01:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Object</th>
+<th>True distance (Horizons)</th>
+<th>Best-fit distance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2001 VW62</td>
+<td>2.22 au</td>
+<td>3.19 au</td>
+</tr>
+<tr class="even">
+<td>2022 UQ134</td>
+<td>2.60 au</td>
+<td>3.69 au</td>
+</tr>
+<tr class="odd">
+<td>2009 UT192</td>
+<td>2.06 au</td>
+<td>4.26 au</td>
+</tr>
+<tr class="even">
+<td>2003 BR68</td>
+<td>2.47 au</td>
+<td>27 au</td>
+</tr>
+</tbody>
+</table>
+<p>No error model we tried brings the true distance inside the allowed range for all four. We tried a 0.03–0.04″ error floor, larger errors along the trail (where the catalog centroid scatters 0.14″ vs 0.03″ across it), and a free offset per visit.</p>
+<p><strong>Cause.</strong> Small astrometric offsets between visits, about 0.02–0.04″, are as large as the curvature that carries the distance information over one night.</p>
+<p><strong>Consequences.</strong></p>
+<ul>
+<li>We claim <strong>no orbit class</strong> (main belt, NEO, TNO) for any candidate.</li>
+<li>An orbit needs a second night. 1083 observed this field only on MJD 61313–61314; 1049 returns to COSMOS only after 19–26 days, by which time asteroids have moved several degrees. No current candidate has a second-night arc.</li>
+</ul>
+<h2 id="4-open-questions">4. Open questions</h2>
+<ol type="1">
+<li><strong>Human review of the 211.</strong> The strongest are the long 1083 arcs (RWC-1083-0002, -0023, -0055: ~100 detections over 14 h) and the 1049 and 1020 candidates with clean cutouts. We have cutouts for 15; each new set costs ~2.5 GB of downloads.</li>
+<li><strong>The 1093 visit <code>0109301001001006001</code></strong> still needs a WCS check. All 4 of its tier-A objects are suspect.</li>
+<li><strong>Re-scan with better known-object matching.</strong> In <code>scan.py</code>, use position plus rate with a radius of a few tens of arcseconds, instead of a 1.5″ position-only match.</li>
+<li><strong>Reporting to the MPC.</strong> Our 5 identifications, and the known asteroids we recover, are valid astrometry, but MPC submission needs an observatory code for Roman. Ask STScI/MPC before submitting anything.</li>
+</ol>
+<h2 id="provenance">Provenance</h2>
+<ul>
+<li>Roman data: MAST/STScI, operated by AURA under NASA contract NAS5-26555.</li>
+<li>Known objects: IMCCE SkyBoT, NASA/JPL SSD <code>sb_ident</code> and Horizons.</li>
+<li>Per-candidate results: <code>candidates/mpccheck.parquet</code>, and <code>evidence.json</code> → <code>checklist.mpc_check</code>, <code>checklist.trail_consistent_with_motion</code>.</li>
+</ul>

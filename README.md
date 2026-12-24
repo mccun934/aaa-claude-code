@@ -5,7 +5,7 @@ Searching the public Nancy Grace Roman Space Telescope data
 sources, and other things worth a human look. Built to be driven by Claude Code;
 the rules it works by are in [`CLAUDE.md`](CLAUDE.md).
 
-Runs: [pilot](reports/2026-12-10.md) · [near-ecliptic movers scan](reports/2026-12-10-movers-scan.md) · [known-object check, trail vetting, orbit tests](reports/2026-12-13.md) · [top-30 visual review](reports/review-2026-12-17.md).
+Reports: [`reports/index.html`](reports/index.html), one page with a plain-language summary, the candidate pictures and the full technical reports. Download it and open it in a browser; GitHub shows only the source.
 
 ## Setup
 
@@ -30,6 +30,7 @@ pip install -r requirements.txt
 | `pipeline/nullrate.py` | False-alarm calibration: real vs time-shuffled tracks per program after the tier-A cuts |
 | `pipeline/mpccheck.py` | Independent known-object check: JPL `sb_ident` queried from Roman's own position (one query per scan group) |
 | `pipeline/orbitfit.py` | Short-arc statistical ranging. **Calibrated negative for single-night arcs**: see its docstring |
+| `pipeline/build_reports.py` | Builds `reports/index.html` from `reports/parts/`, `reports/review.json` and the cutouts |
 
 Example:
 
@@ -53,7 +54,7 @@ CLAUDE.md          goals, false-positive checklist, data facts, lessons
 data/programs.csv  per-program summary of the bucket
 work/keys_*.txt    the exact S3 keys each run used
 candidates/        candidates.parquet, RWC-*/ (evidence.json, cutouts.png), scan/ (groups, tracks, known, nulls)
-reports/           one markdown report per run + figures
+reports/           index.html (all reports, built), parts/ (its sources), review.json, figures/
 ```
 
 Data credit: Roman data from MAST/STScI (AURA, NASA contract NAS5-26555).

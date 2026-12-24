@@ -109,8 +109,14 @@ commit message, or dataset card; a human decides that.
 
 ## Reporting
 
-- One `reports/YYYY-MM-DD.md` per run: data processed, candidate counts by
-  type, what was rejected and why, open questions.
+- **Reports are HTML, never Markdown or docx** (user request, 2026-12-24). Everything
+  goes in one clickable page, `reports/index.html`, built by
+  `pipeline/build_reports.py` from `reports/parts/*.html` and `reports/review.json`.
+  Edit the parts, rebuild, then republish the artifact (slug
+  `f11aec01-7326-4053-a359-dea013d53f8f`). Don't edit `index.html`.
+- Each run gets its own view: data processed, candidate counts by type, what was
+  rejected and why, open questions. Start it with an "In plain words" box for a
+  reader who knows no astronomy; the technical report goes below it.
 - Candidates table `candidates/candidates.parquet` with stable IDs
   `RWC-<program>-<seq>` and status `new | vetted | rejected | interesting`.
 - Cite: Roman data from MAST/STScI (operated by AURA under NASA contract NAS5-26555).
