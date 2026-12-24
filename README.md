@@ -30,6 +30,7 @@ pip install -r requirements.txt
 | `pipeline/nullrate.py` | False-alarm calibration: real vs time-shuffled tracks per program after the tier-A cuts |
 | `pipeline/mpccheck.py` | Independent known-object check: JPL `sb_ident` queried from Roman's own position (one query per scan group) |
 | `pipeline/orbitfit.py` | Short-arc statistical ranging. **Calibrated negative for single-night arcs**: see its docstring |
+| `pipeline/wideview.py` | Wide-field pictures of one candidate (whole detector photo + star-locked frames) into `reports/wide/<id>/` |
 | `pipeline/build_reports.py` | Builds `reports/index.html` from `reports/parts/`, `reports/review.json` and the cutouts |
 
 Example:

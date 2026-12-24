@@ -3,7 +3,7 @@
 Sources: reports/parts/template.html (layout + plain-language pages),
 reports/parts/{first-test,big-search,double-check}.html (full technical reports),
 reports/review.json (ids, grades and notes of the visually reviewed candidates),
-and candidates/<id>/{evidence.json,cutouts.png}. Output is self-contained.
+candidates/<id>/{evidence.json,cutouts.png} and reports/wide/ (from wideview.py). Output is self-contained.
 
     python -I pipeline/build_reports.py
 """
@@ -66,6 +66,17 @@ def candidate(cid, grade, plain, tech, mpc):
     )
 
 
+def wide():
+    """Wide-field views made by wideview.py, one per folder in reports/wide/."""
+    out = []
+    for d in sorted((REP / "wide").glob("*/")):
+        w = json.loads((d / "wide.json").read_text())
+        w["sky"] = [uri((d / f"sky{i}.webp").read_bytes(), "image/webp") for i in range(len(w["frames"]))]
+        w["img"] = uri((d / "full.webp").read_bytes(), "image/webp")
+        out.append(w)
+    return out
+
+
 def report(name):
     t = (PARTS / f"{name}.html").read_text()
     t = re.sub(r"<h1.*?</h1>", "", t, flags=re.S)
@@ -84,6 +95,7 @@ def main():
     for name in REPORTS:
         page = page.replace(f"<!--{name}-->", report(name))
     page = page.replace("/*DATA*/[]", json.dumps(cands, ensure_ascii=False).replace("<", "\\u003c"))
+    page = page.replace("/*WIDE*/[]", json.dumps(wide()))
     (REP / "index.html").write_text(page)
     print(f"{len(cands)} candidates, {len(page) / 1e6:.1f} MB -> reports/index.html")
 

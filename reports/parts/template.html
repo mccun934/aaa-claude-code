@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Roman asteroid search</title>
-<meta name="claude:search" content="Reports from a search for unrecorded asteroids in public Roman space telescope pictures. Click through a plain-language summary, a picture gallery of the 30 best candidates with filters and enlargeable frames, and three full technical reports. White pages with a dark band of telescope frames.">
+<meta name="claude:search" content="Reports from a search for unrecorded asteroids in public Roman space telescope pictures. Click through a plain-language summary, a picture gallery of the 30 best candidates with filters, enlargeable frames and a playable wide view, and three full technical reports. White pages with a dark band of telescope frames.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#161518);--ink:light-dark(#1b1a1d,#f1eff2);--soft:light-dark(#5b5860,#b3afb8);--plane:light-dark(#efedf0,#232126);--line:light-dark(#d5d1d8,#3d3a42);--red:light-dark(#c8102e,#ff6b7d)}
@@ -49,6 +49,15 @@ dialog{border:0;padding:0;background:#1d1b20;color:#f5f3f6;width:min(92vw,620px)
 dialog .pic{width:min(100%,72vh);margin:auto;image-rendering:pixelated}
 dialog div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px}dialog p{margin:0;flex:1 1 160px;font-size:16px}
 dialog button{font:inherit;min-height:44px;min-width:44px;padding:0 14px;background:#3a3740;color:inherit;border:0;border-radius:4px;cursor:pointer}
+.stage{position:relative;max-width:760px;background:#1d1b20;margin-top:20px}.stage img,.photo img{display:block;width:100%}.stage img{image-rendering:pixelated}
+.ring{position:absolute;border:2px solid #ff4d63;border-radius:50%;translate:-50% -50%;pointer-events:none}
+.stage .ring{width:4.6%;aspect-ratio:1}.stage .cap{position:absolute;left:0;bottom:0;background:#1d1b20;color:#f5f3f6;padding:6px 12px;font-size:16px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.ctl button,.more{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:4px;background:none;color:inherit;cursor:pointer}
+.ctl .main{background:var(--red);border-color:var(--red);color:light-dark(#fff,#1b1a1d);font-weight:700;min-width:96px}
+.view{overflow:auto;background:#1d1b20;margin-top:12px}.photo{position:relative;width:100%;cursor:zoom-in}.view.in{max-height:88vh}.view.in .photo{width:4088px;cursor:zoom-out}
+.photo .box{position:absolute;border:2px solid #ff4d63;color:#fff;font-size:14px;pointer-events:none}.photo .box span{position:absolute;right:100%;top:0;white-space:nowrap;background:#1d1b20;padding:2px 8px;margin-right:2px}
+.photo .ring{width:22px;height:22px}.view:not(.in) .ring{display:none}
+.more{display:inline-flex;align-items:center;text-decoration:none;color:var(--red);margin:4px 14px 4px 0}
 footer{border-top:1px solid var(--line);margin-top:56px;padding-block:20px 40px;color:var(--soft);font-size:14px}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.frames{grid-template-columns:repeat(4,minmax(0,1fr))}.bar{grid-template-columns:70px 1fr}}
 @media(max-width:480px){.frames{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -116,11 +125,11 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-block:20px 40px;
 <section id="v-double-check" hidden><div class="w"><h1 style="margin-top:36px">Double-check</h1>
 <div class="plain"><h2>In plain words</h2><p>We compared the best objects with NASA’s list of known asteroids, and five were already on it. We also removed 65 that looked too sharp, because something that is really moving should smear slightly in a photo. That left 211.</p><p>We tried to work out how far away they are and couldn’t. The same method gave wrong answers for asteroids whose distance is known, so we don’t claim any distances.</p></div>
 <h2>Technical report, 13 December 2026</h2><!--double-check--></div></section>
-</main>
+<div id="wides"></div></main>
 <dialog id="big" aria-label="Enlarged frame"><span class="pic" id="bigpic"></span><div><p id="bigcap"></p><button id="prev" aria-label="Previous frame">←</button><button id="next" aria-label="Next frame">→</button><button id="shut">Close</button></div></dialog>
 <footer><div class="w">Every object here is a candidate, not a confirmed find. Roman data from MAST/STScI (operated by AURA under NASA contract NAS5-26555). Known asteroids from NASA/JPL and IMCCE SkyBoT.</div></footer>
 <script>{
-const D=/*DATA*/[],$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const D=/*DATA*/[],W=/*WIDE*/[],$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const sheet=document.createElement('style');sheet.textContent=D.map((d,i)=>`.s${i}{background-image:url(${d.img})}`).join('');document.head.append(sheet);
 const pos=k=>`background-position:${k%6*20}% ${k>5?100:0}%`;
 const dur=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`;
@@ -134,7 +143,7 @@ const moon=r=>{const d=1865/r/24;return d<10?d.toFixed(1):Math.round(d)};
 const dim=m=>{const x=10**(.4*(m-6))/1e6;return x<10?x.toFixed(0):Math.round(x/5)*5};
 $('cards').innerHTML=D.map((d,i)=>`<article data-g="${d.grade}"><h3>${d.id}<span class="g ${d.grade}">${names[d.grade]}</span></h3><p>${esc(d.plain)}</p><div class="frames">${d.t.map((_,k)=>frame(i,k)).join('')}</div>
 <div class="facts"><span>Seen <b>${d.n} times</b> over <b>${dur(d.minutes)}</b></span><span>Would take about <b>${moon(d.rate)} days</b> to cross the width of the full Moon</span><span>About <b>${dim(d.mag)} million times</b> fainter than the faintest star you can see by eye</span></div>
-<details><summary>Technical details</summary><p>${d.rate}″/h at PA ${d.pa}°, ${d.mag} mag AB, fit rms ${d.rms}″, FWHM ratio ${d.trail}. Nearest known object: ${esc(d.near)}. ${esc(d.tech)}</p></details></article>`).join('');
+${W.some(w=>w.id===d.id)?`<a class="more" href="#wide-${d.id}">See the wider picture</a>`:''}<details><summary>Technical details</summary><p>${d.rate}″/h at PA ${d.pa}°, ${d.mag} mag AB, fit rms ${d.rms}″, FWHM ratio ${d.trail}. Nearest known object: ${esc(d.near)}. ${esc(d.tech)}</p></details></article>`).join('');
 const pick=g=>{for(const b of $('pick').children)b.setAttribute('aria-pressed',b.dataset.g===g);for(const a of $('cards').children)a.hidden=g!=='all'&&a.dataset.g!==g};
 $('pick').innerHTML=['all','clear','faint','doubtful'].map(g=>`<button data-g="${g}">${names[g]||'All'} (${g==='all'?D.length:D.filter(d=>d.grade===g).length})</button>`).join('');
 $('pick').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.g)};pick('all');
@@ -143,8 +152,25 @@ document.addEventListener('click',e=>{const b=e.target.closest('.frames button')
 $('prev').onclick=()=>{K--;show()};$('next').onclick=()=>{K++;show()};$('shut').onclick=()=>$('big').close();
 $('big').onclick=e=>{if(e.target===$('big'))$('big').close()};
 $('big').onkeydown=e=>{if(e.key==='ArrowLeft'){K--;show()}if(e.key==='ArrowRight'){K++;show()}};
-const views=['summary','candidates','first-test','big-search','double-check'];
-const go=(v,top)=>{if(!views.includes(v))v='summary';for(const x of views)$('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('nav a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(top)scrollTo(0,0)};
+const pc=v=>(v*100).toFixed(2)+'%';
+$('wides').innerHTML=W.map((w,i)=>{const f=w.full,b=f.box;return `<section id="v-wide-${w.id}" hidden><div class="w"><h1 style="margin-top:36px">${w.id}: the wider picture</h1>
+<p>Press Play to watch the dot in the red circle drift across the sky while the stars and galaxies stay put. These are ${w.frames.length} photos taken over ${dur(w.frames.at(-1).minutes)}. They look slightly different because each used a different colour filter.</p>
+<div class="stage" data-w="${i}"><img alt="Patch of sky around ${w.id}"><span class="ring"></span><span class="cap"></span></div>
+<div class="ctl" data-w="${i}"><button class="main" data-a="play">Play</button><button data-a="prev">Previous</button><button data-a="next">Next</button><button data-a="ring" aria-pressed="false">Hide circle</button></div>
+<h2>The whole photo</h2><p>This is one complete photo from one of the telescope’s 18 detectors, covering about a quarter of the full Moon’s width. The red box marks the patch shown above. Click the photo to zoom in on the dot, then scroll around. Click again to zoom out.</p>
+<p>The dot is too dim to see here until you zoom in, and even then it is only a faint speck. Black spots are missing or blocked-out camera data.</p>
+<div class="view" tabindex="0" aria-label="Full photo, scrollable when zoomed in"><div class="photo" data-w="${i}"><img src="${w.img}" alt="Full detector photo of stars and galaxies"><span class="box" style="left:${pc(b[0])};top:${pc(b[1])};width:${pc(b[2])};height:${pc(b[2])}"><span>Patch above</span></span><span class="ring" style="left:${pc(f.x)};top:${pc(f.y)}"></span></div></div>
+<details><summary>Technical details</summary><p>Star-locked frames are ${w.arcsec}″ wide, at detector orientation (north is not up), linear stretch. The whole photo is 7.5′ wide, ${esc(w.frames[f.frame].filter)}, asinh stretch. Files: ${w.frames.map(x=>esc(x.key)).join(', ')}.</p></details>
+<p><a href="#candidates">Back to the 30 pictures</a></p></div></section>`}).join('');
+W.forEach((w,i)=>{let k=0,timer=0;const st=document.querySelector(`.stage[data-w="${i}"]`),ct=document.querySelector(`.ctl[data-w="${i}"]`),im=st.querySelector('img'),ring=st.querySelector('.ring'),btn=a=>ct.querySelector(`[data-a=${a}]`);
+const draw=()=>{const n=w.frames.length;k=(k+n)%n;const f=w.frames[k];im.src=w.sky[k];ring.style.left=pc(f.x);ring.style.top=pc(f.y);st.querySelector('.cap').textContent=`Photo ${k+1} of ${n}, ${k?'+'+dur(f.minutes):'start'}`};
+const stop=()=>{clearInterval(timer);timer=0;btn('play').textContent='Play'};
+btn('play').onclick=()=>{if(timer)return stop();btn('play').textContent='Pause';k++;draw();timer=setInterval(()=>{k++;draw()},700)};
+btn('prev').onclick=()=>{stop();k--;draw()};btn('next').onclick=()=>{stop();k++;draw()};
+btn('ring').onclick=()=>{ring.hidden=!ring.hidden;btn('ring').textContent=ring.hidden?'Show circle':'Hide circle'};btn('ring').removeAttribute('aria-pressed');draw();
+const ph=document.querySelector(`.photo[data-w="${i}"]`),v=ph.parentElement;ph.onclick=()=>{if(v.classList.toggle('in')){v.scrollLeft=w.full.x*ph.offsetWidth-v.clientWidth/2;v.scrollTop=w.full.y*ph.offsetHeight-v.clientHeight/2}}});
+const views=['summary','candidates','first-test','big-search','double-check',...W.map(w=>'wide-'+w.id)];
+const go=(v,top)=>{if(!views.includes(v))v='summary';for(const x of views)$('v-'+x).hidden=x!==v;for(const a of document.querySelectorAll('nav a'))a.hash==='#'+(v.startsWith('wide-')?'candidates':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(top)scrollTo(0,0)};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();const v=a.getAttribute('href').slice(1);try{history.pushState(null,'','#'+v)}catch{}go(v,true)}});
 addEventListener('hashchange',()=>go(location.hash.slice(1),true));addEventListener('popstate',()=>go(location.hash.slice(1),true));go(location.hash.slice(1));
 }</script></body></html>
